@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { BLOG_POSTS } from "../../lib/blog";
 import { DEV_ARTICLES, DEV_MACHINE_SERIES, DEV_SERIES } from "../../lib/devArticles";
+import { CROSSPOST_PLATFORMS, CROSSPOSTS, type CrossPostPlatform } from "../../lib/crossposts";
 import { formatDate } from "../../lib/formatters";
 import { ProductCover, blogVisual } from "../../components/visuals/ProductCover";
+
+const CROSSPOST_ORDER: CrossPostPlatform[] = ["substack", "medium", "hashnode"];
 
 export function BlogPage() {
   const [featured, ...rest] = BLOG_POSTS;
@@ -103,6 +106,63 @@ export function BlogPage() {
           ))}
         </div>
       </section>
+
+      {CROSSPOST_ORDER.map((platform) => {
+        const meta = CROSSPOST_PLATFORMS[platform];
+        const posts = CROSSPOSTS.filter((post) => post.platform === platform && post.url);
+        if (posts.length === 0 && !meta.home) return null;
+
+        return (
+          <section key={platform} style={{ marginTop: 64 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                justifyContent: "space-between",
+                gap: 16,
+                flexWrap: "wrap",
+              }}
+            >
+              <h2 className="serif" style={{ fontSize: 26, margin: 0 }}>
+                Also on {meta.name}
+              </h2>
+              {meta.home && (
+                <a
+                  href={meta.home}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="caption"
+                >
+                  All posts on {meta.name} →
+                </a>
+              )}
+            </div>
+            <p className="muted" style={{ marginTop: 8, marginBottom: 28 }}>
+              {meta.blurb}
+            </p>
+
+            {posts.length > 0 && (
+              <div className="card-grid">
+                {posts.map((post) => (
+                  <a
+                    key={post.title}
+                    href={post.url ?? meta.home ?? "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-card"
+                  >
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                    <p className="caption mt-4">
+                      {formatDate(post.date)} · {post.readMinutes} min read · Read on {meta.name} →
+                    </p>
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
