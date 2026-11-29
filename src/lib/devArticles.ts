@@ -16,8 +16,39 @@ export interface DevArticle {
 }
 
 export const DEV_SERIES = "The Client Thread";
+export const DEV_MACHINE_SERIES = "Legible to Machines";
 
 export const DEV_ARTICLES: DevArticle[] = [
+  {
+    url: "https://dev.to/revercue/your-next-customer-is-a-retrieval-step-a-developers-guide-to-geo-1lbh",
+    title: "Your next customer is a retrieval step: a developer's guide to GEO",
+    excerpt:
+      "Generative engine optimisation, honestly: one machine-readable statement of facts, a declared source of truth, and consistency across pages. What moves citations, what does not, and how to measure it.",
+    date: "2026-11-29",
+    readMinutes: 7,
+    cover: "/blog/covers/machines-read-your-site.jpg",
+    series: DEV_MACHINE_SERIES,
+  },
+  {
+    url: "https://dev.to/revercue/your-sitemap-is-lying-to-google-a-30-minute-audit-2i0d",
+    title: "Your sitemap is lying to Google — a 30-minute audit",
+    excerpt:
+      "A static sitemap drifts: duplicate entries, retired URLs, and a SPA that answers 200 for every path. Four checks, one Node script, and the fixes that make the file honest again.",
+    date: "2026-11-29",
+    readMinutes: 6,
+    cover: "/blog/covers/sitemap-audit.jpg",
+    series: DEV_MACHINE_SERIES,
+  },
+  {
+    url: "https://dev.to/revercue/docs-that-get-quoted-aeo-without-the-snake-oil-851",
+    title: "Docs that get quoted: AEO without the snake oil",
+    excerpt:
+      "Answer engines quote what they can lift cleanly. Question-shaped headings, one claim per paragraph, real numbers, dates, and a hard rule against contradicting yourself.",
+    date: "2026-11-29",
+    readMinutes: 6,
+    cover: "/blog/covers/docs-that-get-quoted.jpg",
+    series: DEV_MACHINE_SERIES,
+  },
   {
     url: "https://dev.to/revercue/the-invoice-is-not-the-end-of-the-thread-4cng",
     title: "The invoice is not the end of the thread",

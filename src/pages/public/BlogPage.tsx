@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { BLOG_POSTS } from "../../lib/blog";
-import { DEV_ARTICLES, DEV_SERIES } from "../../lib/devArticles";
+import { DEV_ARTICLES, DEV_MACHINE_SERIES, DEV_SERIES } from "../../lib/devArticles";
 import { formatDate } from "../../lib/formatters";
 import { ProductCover, blogVisual } from "../../components/visuals/ProductCover";
 
@@ -69,8 +69,10 @@ export function BlogPage() {
           </a>
         </div>
         <p className="muted" style={{ marginTop: 8, marginBottom: 28 }}>
-          Longer pieces from the build log, published on DEV. Together they make up the{" "}
-          <strong>{DEV_SERIES}</strong> series: proposals, contracts and the money in between.
+          Longer pieces from the build log, published on DEV, in two series:{" "}
+          <strong>{DEV_SERIES}</strong>, on proposals, contracts and the money in between, and{" "}
+          <strong>{DEV_MACHINE_SERIES}</strong>, on making a product legible to search and answer
+          engines.
         </p>
 
         <div className="card-grid">
