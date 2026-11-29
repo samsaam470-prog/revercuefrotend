@@ -395,3 +395,16 @@ const trailHome = { label: "Revercue", to: "/" };
     console.log("Pre-rendered " + page.route);
   }
 }
+
+// ---- Homepage: rendered with the public layout and footer, so the footer badge is in the raw HTML ----
+{
+  const markup = await readFile(resolve(process.cwd(), ".content-cache/pages/home.html"), "utf8");
+  let html = shell.replace("<div id=\"root\"></div>", "<div id=\"root\">" + markup + "</div>");
+  html = setMeta(html, "name", "robots", "index, follow");
+  const canonical = "<link rel=\"canonical\" href=\"" + origin + "/\" />";
+  html = /<link[^>]+rel=["']canonical["']/i.test(html)
+    ? html.replace(/<link[^>]+rel=["']canonical["'][^>]*>/i, canonical)
+    : html.replace("</head>", canonical + "</head>");
+  await writeFile(resolve(dist, "index.html"), html, "utf8");
+  console.log("Pre-rendered / (homepage with footer)");
+}

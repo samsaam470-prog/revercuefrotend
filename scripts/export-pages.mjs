@@ -9,7 +9,9 @@ const require = createRequire(import.meta.url);
 const entry = `
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { PublicLayout } from "./src/components/layout/PublicLayout.tsx";
+import { HomePage } from "./src/pages/public/HomePage.tsx";
 import { AboutPage } from "./src/pages/public/AboutPage.tsx";
 import { ContactPage } from "./src/pages/public/ContactPage.tsx";
 import { BetaPage } from "./src/pages/public/BetaPage.tsx";
@@ -17,7 +19,8 @@ import { PrivacyPage, TermsPage, SecurityPage } from "./src/pages/public/LegalPa
 import { SolutionsIndexPage } from "./src/pages/public/SolutionsIndexPage.tsx";
 import { SitemapPage } from "./src/pages/public/SitemapPage.tsx";
 import { AuthActionProvider } from "@authaction/web-sdk/react";
-const pages = { about: AboutPage, contact: ContactPage, beta: BetaPage, privacy: PrivacyPage, terms: TermsPage, security: SecurityPage, solutions: SolutionsIndexPage, sitemap: SitemapPage };
+const Home = () => React.createElement(Routes, null, React.createElement(Route, { element: React.createElement(PublicLayout) }, React.createElement(Route, { index: true, element: React.createElement(HomePage) })));
+const pages = { home: Home, about: AboutPage, contact: ContactPage, beta: BetaPage, privacy: PrivacyPage, terms: TermsPage, security: SecurityPage, solutions: SolutionsIndexPage, sitemap: SitemapPage };
 export const rendered = {};
 for (const [name, Component] of Object.entries(pages)) {
   rendered[name] = renderToStaticMarkup(React.createElement(AuthActionProvider, { domain: "static.invalid", clientId: "static", redirectUri: "https://revercue.co.uk/callback", audience: "static" }, React.createElement(MemoryRouter, { initialEntries: ["/"] }, React.createElement(Component))));

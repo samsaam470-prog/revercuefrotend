@@ -208,6 +208,20 @@ export function PublicFooter() {
         <a href="/ai-capabilities.json">Capabilities JSON</a>
         <a href="/llms.txt">llms.txt</a>
       </div>
+        <div className="foot-badges">
+          <a
+            href="https://saasearch.io/product/revercue-co?utm_source=badge&utm_medium=referral&utm_campaign=featured_badge&ref=saasearch"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            <img
+              src="https://saasearch.io/api/badge/revercue-co?theme=light"
+              alt="Featured on SaaSearch"
+              style={{ height: 48, width: "auto" }}
+            />
+          </a>
+        </div>
+
       <div className="foot-bottom">
         <span>© {new Date().getFullYear()} Revercue. Your data is yours.</span>
         <div className="socials">
