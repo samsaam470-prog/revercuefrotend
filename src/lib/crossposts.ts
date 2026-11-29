@@ -31,7 +31,7 @@ export const CROSSPOST_PLATFORMS: Record<
   },
   medium: {
     name: "Medium",
-    home: null,
+    home: "https://medium.com/@tripcue.official",
     blurb:
       "Longer technical pieces on the same idea, written for people who build: schemas, answer engines and the clocks a document runs on.",
   },
@@ -78,7 +78,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "A proposal a person can read and a parser can lift. The schema is smaller than you think, and the order of the fields matters more than the format.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://medium.com/@tripcue.official/twelve-fields-that-make-a-client-document-machine-readable-655b0d60bd94",
   },
   {
     platform: "medium",
@@ -87,7 +87,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "Retrieval, extraction, selection, composition. The part of the pipeline you can influence, and the part you cannot.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://medium.com/@tripcue.official/what-an-answer-engine-actually-does-with-your-pricing-table-e631d426703a",
   },
   {
     platform: "medium",
@@ -96,7 +96,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "Sent, viewed, decided, expired. Most tools record one of them and call it analytics; the gap between the other three is where deals die.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://medium.com/@tripcue.official/the-four-clocks-of-a-document-326a76e088a2",
   },
   {
     platform: "hashnode",

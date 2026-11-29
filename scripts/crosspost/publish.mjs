@@ -10,14 +10,20 @@
  *   node scripts/crosspost/publish.mjs hashnode --publish
  *
  * Credentials come from the environment and are never printed:
- *   SUBTACK_VALUE     substack.sid cookie for revercue.substack.com
- *   MEDIUM_TOKEN      Medium integration token (api.medium.com)
- *   HASHNODE_PAT      Hashnode personal access token
- *   HASHNODE_PUBLICATION_ID  target publication id for Hasnode
+ *   SUBSTACK_VALUE    Substack session cookie for revercue.substack.com
+ *   MEDIUM_VALUE2     Medium `sid` cookie (publishing needs a browser, see below)
+ *   HASHNODE_SESSION  Hashnode session cookie
+ *   HASHNODE_PUBLICATION_ID  target publication id for Hashnode
  *
  * Substack has no public write API; the endpoints used here are the ones the
- * editor calls. Publishing requires a recently authenticated session — Substack
- * answers 403 reauthentication_required when the cookie is stale.
+ * editor calls. Reading works with the cookie, but the publish endpoint answers
+ * 403 reauthentication_required unless the account signed in interactively in
+ * the last few minutes, so `substack --publish` fails on an old session.
+ *
+ * Medium (api.medium.com) and Hashnode (GraphQL, Pro-only since May 2026) no
+ * longer accept token auth: their posts are published by pasting the converted
+ * article into the logged-in editor with the account's `sid` / session cookie.
+ * `md-to-html.mjs` produces the rich HTML that paste path needs.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -227,7 +233,7 @@ async function json(res) {
 
 async function substackUserId() {
   const res = await fetch(`https://${SUBSTACK_PUB}/api/v1/subscription`, {
-    headers: { cookie: `substack.sid=${process.env.SUBTACK_VALUE}`, "user-agent": "Mozilla/5.0" },
+    headers: { cookie: `substack.sid=${process.env.SUBSTACK_VALUE}`, "user-agent": "Mozilla/5.0" },
   });
   const { data } = await json(res);
   if (!data || !data.user_id) throw new Error("could not resolve Substack user id");
@@ -248,7 +254,7 @@ async function substackCreateDraft(article, userId) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      cookie: `substack.sid=${process.env.SUBTACK_VALUE}`,
+      cookie: `substack.sid=${process.env.SUBSTACK_VALUE}`,
       "user-agent": "Mozilla/5.0",
     },
     body: JSON.stringify(body),
@@ -268,7 +274,7 @@ async function substackUpdateDraft(draftId, article) {
     method: "PUT",
     headers: {
       "content-type": "application/json",
-      cookie: `substack.sid=${process.env.SUBTACK_VALUE}`,
+      cookie: `substack.sid=${process.env.SUBSTACK_VALUE}`,
       "user-agent": "Mozilla/5.0",
     },
     body: JSON.stringify(body),
@@ -283,7 +289,7 @@ async function substackPublish(draftId) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      cookie: `substack.sid=${process.env.SUBTACK_VALUE}`,
+      cookie: `substack.sid=${process.env.SUBSTACK_VALUE}`,
       "user-agent": "Mozilla/5.0",
     },
     body: JSON.stringify({ send: false, share: false }),
