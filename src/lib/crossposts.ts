@@ -51,7 +51,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "Your client never buys the process, only the artefact that survives it. Three readers now open the same file, and one of them does not scroll.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://revercue.substack.com/p/the-document-is-the-product-now",
   },
   {
     platform: "substack",
@@ -60,7 +60,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "Two people read what you send: the one who decides, and the one who summarises it for them. Write for the second and the first relaxes.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://revercue.substack.com/p/the-eleven-minute-proposal",
   },
   {
     platform: "substack",
@@ -69,7 +69,7 @@ export const CROSSPOSTS: CrossPost[] = [
       "Every link is a small promise about time. Three clocks govern a document, and most tools only show you one of them.",
     date: "2026-11-29",
     readMinutes: 8,
-    url: null,
+    url: "https://revercue.substack.com/p/the-quiet-economics-of-a-link-that",
   },
   {
     platform: "medium",
