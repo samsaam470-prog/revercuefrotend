@@ -109,6 +109,33 @@ export const CROSSPOSTS: CrossPost[] = [
     url: "https://medium.com/@tripcue.official/the-four-clocks-of-a-document-326a76e088a2",
   },
   {
+    platform: "medium",
+    title: "Sharing proposals effectively: beyond the PDF",
+    excerpt:
+      "A proposal link can do more than deliver a document — it can carry choices, questions, and tracking that a dead file cannot",
+    date: "2026-11-30",
+    readMinutes: 8,
+    url: "https://medium.com/@tripcue.official/sharing-proposals-effectively-beyond-the-pdf",
+  },
+  {
+    platform: "medium",
+    title: "Embedded questions in proposals, not email threads",
+    excerpt:
+      "Every question sent by email is a pause, and pauses are where proposals die. An embedded question keeps the answer next to the scope it belongs to.",
+    date: "2026-11-30",
+    readMinutes: 7,
+    url: "https://medium.com/@tripcue.official/embedded-questions-in-proposals-not-email-threads",
+  },
+  {
+    platform: "medium",
+    title: "Tracking what happens after you send",
+    excerpt:
+      "A PDF is a photograph of a conversation that has not happened yet. You export it, you send it, and then you wait in the dark.",
+    date: "2026-11-30",
+    readMinutes: 7,
+    url: "https://medium.com/@tripcue.official/tracking-what-happens-after-you-send",
+  },
+  {
     platform: "hashnode",
     title: "Offline-first document editing: the sync queue, the conflict, and the closed tab",
     excerpt:
