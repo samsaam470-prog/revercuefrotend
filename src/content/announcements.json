@@ -1182,5 +1182,73 @@
       }
     ],
     "order": 2
+  },
+  {
+    "slug": "feedback-custom-domains",
+    "date": "2026-11-30",
+    "status": "Feedback",
+    "title": "Feedback wanted: should Revercue add custom domains?",
+    "summary": "Today I am asking for your feedback on one question: should Revercue let you publish client pages on your own domain, such as proposals.yourbusiness.com, instead of only on a Revercue link? Custom domains are not available today, and no decision has been made. This announcement explains what a custom domain would change for you and your clients, what it would cost to build and run, what it could break, and how to tell us what you think. Your answer will help decide whether this goes on the roadmap at all. This is an open question, and it stays open until the answers are read. The contact form is the place to answer, and each answer is read by a person. Whatever is decided, this page will record the decision and its date, so the question never disappears without an answer.",
+    "links": [
+      {
+        "label": "Proposals in Revercue",
+        "to": "/features/proposals"
+      },
+      {
+        "label": "Contact",
+        "to": "/contact"
+      },
+      {
+        "label": "Announcements",
+        "to": "/announcements"
+      }
+    ],
+    "body": [
+      {
+        "heading": "A founder's message",
+        "paragraphs": [
+          "I want your opinion before I decide something, so I am asking directly.",
+          "Today a proposal, a contract or an invoice that you share with a client opens from a Revercue link. It works, and clients can open it without an account. Some freelancers have asked whether they could send the same pages from their own domain instead, so that a client sees their own name in the address bar.",
+          "I do not know yet whether that matters enough to build. Custom domains are not available today. This is a question, not a commitment, and I would rather hear that the answer is no than build something nobody needs.",
+          "If you have an opinion either way, tell me through the contact form. I read those messages myself.",
+          "— Founder, Revercue"
+        ]
+      },
+      {
+        "heading": "What a custom domain would mean",
+        "paragraphs": [
+          "A custom domain would let you publish a proposal, contract, form or invoice page on an address you control, such as a subdomain of your own website. The page would still be a Revercue page, served by Revercue, but the address the client sees would be yours.",
+          "For you, that could make the documents feel more like part of your own business. For clients, it could make the link easier to trust, because it matches the website they already know."
+        ]
+      },
+      {
+        "heading": "What it would cost to build and run",
+        "paragraphs": [
+          "A custom domain needs more than a setting. Each domain needs its own verification, its own encryption certificate, and a way to route requests to the right freelancer's pages. Each one also needs monitoring, so that a broken certificate does not leave a client looking at an error page.",
+          "There is also a support cost. When a domain stops working, someone has to find out why, often because a DNS record was changed somewhere else. That work takes time, and it grows with every domain added."
+        ]
+      },
+      {
+        "heading": "What could go wrong",
+        "paragraphs": [
+          "A custom domain could expose a page that was meant to be private, if it is set up incorrectly. It could also make it harder to revoke a link, because the address is now tied to a domain the freelancer controls. Any design would need to handle revocation, expiry and password protection on the custom address as carefully as on the Revercue link.",
+          "There is also a trust question. A page on a domain that looks like yours but is served by Revercue must be clear about who runs it, so a client is not misled."
+        ]
+      },
+      {
+        "heading": "What we need to know from you",
+        "paragraphs": [
+          "Tell us whether a custom domain would change your decision to use Revercue, or whether the Revercue link is good enough. Tell us what kind of client you work with, and whether they care about the address. Tell us whether you would be willing to set up a DNS record, and what would put you off.",
+          "A short answer is as useful as a long one. A single sentence saying yes, no, or it depends on something is enough to help."
+        ]
+      },
+      {
+        "heading": "How we will use the answer",
+        "paragraphs": [
+          "We will count the answers and read them. If the feedback shows a clear need, we will say what we would build, what it would cost, and when it could come. If it does not, we will say that as well, and the question will be closed on this page.",
+          "Either way, the announcement will record the decision, with its date, so you can see what happened to the question."
+        ]
+      }
+    ]
   }
 ]
