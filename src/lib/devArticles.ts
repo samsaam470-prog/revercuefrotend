@@ -20,6 +20,36 @@ export const DEV_MACHINE_SERIES = "Legible to Machines";
 
 export const DEV_ARTICLES: DevArticle[] = [
   {
+    url: "https://dev.to/revercue/postgres-rls-for-shared-documents-three-policies-and-the-index-that-makes-them-fast-19je",
+    title: "Postgres RLS for shared documents: three policies and the index that makes them fast",
+    excerpt:
+      "Three policies, one stable function and one index make multi-tenant document sharing safe — plus the role that quietly bypasses all of it, and a two-session test that proves the policies hold.",
+    date: "2026-11-30",
+    readMinutes: 5,
+    cover: "/blog/covers/rls-shared-documents.jpg",
+    series: DEV_SERIES,
+  },
+  {
+    url: "https://dev.to/revercue/signed-share-links-expiry-revocation-and-the-clock-skew-that-breaks-both-547k",
+    title: "Signed share links: expiry, revocation and the clock skew that breaks both",
+    excerpt:
+      "A share link makes three claims: which document, what the holder may do, and until when. How to sign it, revoke it without a cleanup job, and stop clock skew from expiring a client's proposal early.",
+    date: "2026-11-30",
+    readMinutes: 6,
+    cover: "/blog/covers/signed-share-links.jpg",
+    series: DEV_SERIES,
+  },
+  {
+    url: "https://dev.to/revercue/an-outbox-not-a-sync-engine-offline-edits-that-survive-a-closed-tab-10cc",
+    title: "An outbox, not a sync engine: offline edits that survive a closed tab",
+    excerpt:
+      "Most offline-first code keeps its save state in memory, which a closed tab does not keep. The outbox that replaces it: durable records, idempotency keys, ordered flush and a server-side dedupe table.",
+    date: "2026-11-30",
+    readMinutes: 5,
+    cover: "/blog/covers/outbox-sync-queue.jpg",
+    series: DEV_SERIES,
+  },
+  {
     url: "https://dev.to/revercue/your-next-customer-is-a-retrieval-step-a-developers-guide-to-geo-1lbh",
     title: "Your next customer is a retrieval step: a developer's guide to GEO",
     excerpt:
