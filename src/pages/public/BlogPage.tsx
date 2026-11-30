@@ -114,8 +114,8 @@ export function BlogPage() {
 
       {CROSSPOST_ORDER.map((platform) => {
         const meta = CROSSPOST_PLATFORMS[platform];
-        const posts = CROSSPOSTS.filter((post) => post.platform === platform && post.url);
-        if (posts.length === 0 && !meta.home) return null;
+        const posts = CROSSPOSTS.filter((post) => post.platform === platform);
+        if (posts.length === 0 || !meta.home) return null;
 
         return (
           <section key={platform} style={{ marginTop: 64 }}>
@@ -146,12 +146,12 @@ export function BlogPage() {
               {meta.blurb}
             </p>
 
-            {posts.length > 0 && (
-              <div className="card-grid">
-                {posts.map((post) => (
+            <div className="card-grid">
+              {posts.map((post) =>
+                post.url ? (
                   <a
                     key={post.title}
-                    href={post.url ?? meta.home ?? "#"}
+                    href={post.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="link-card"
@@ -162,9 +162,18 @@ export function BlogPage() {
                       {formatDate(post.date)} · {post.readMinutes} min read · Read on {meta.name} →
                     </p>
                   </a>
-                ))}
-              </div>
-            )}
+                ) : (
+                  <div key={post.title} className="link-card">
+                    <span className="badge">In editorial review</span>
+                    <h3>{post.title}</h3>
+                    <p>{post.excerpt}</p>
+                    <p className="caption mt-4">
+                      {formatDate(post.date)} · {post.readMinutes} min read · Coming to {meta.name}
+                    </p>
+                  </div>
+                )
+              )}
+            </div>
           </section>
         );
       })}
