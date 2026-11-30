@@ -113,27 +113,37 @@ export const CROSSPOSTS: CrossPost[] = [
     title: "Offline-first document editing: the sync queue, the conflict, and the closed tab",
     excerpt:
       "A builder that works on a train is mostly a story about ordering: the outbox, the merge rule, and three failures that only appear in the wild.",
-    date: "2026-11-29",
+    date: "2026-11-30",
     readMinutes: 9,
-    url: null,
+    url: "https://revercue.hashnode.dev/offline-first-document-editing-the-sync-queue-the-conflict-and-the-closed-tab",
   },
   {
     platform: "hashnode",
     title: "Signed, expiring share links: HMAC tokens, revocation, and what to log",
     excerpt:
       "A share link is an authorization decision you make once. The token, the revocation list, and the log entries that settle arguments.",
-    date: "2026-11-29",
+    date: "2026-11-30",
     readMinutes: 9,
-    url: null,
+    url: "https://revercue.hashnode.dev/signed-expiring-share-links-hmac-tokens-revocation-and-what-to-log",
   },
   {
     platform: "hashnode",
     title: "Row-level security for shared documents: policies that stop a link becoming a leak",
     excerpt:
       "Multi-tenant documents with clients, collaborators and anonymous links. The policies are six lines; the mistakes are all in the joins.",
-    date: "2026-11-29",
+    date: "2026-11-30",
     readMinutes: 8,
-    url: null,
+    url: "https://revercue.hashnode.dev/row-level-security-for-shared-documents-policies-that-stop-a-link-becoming-a-leak",
+  },
+  {
+    platform: "hashnode",
+    title:
+      "An audit log for shared documents: what to record, what to skip, and why append-only is not enough",
+    excerpt:
+      "If a client asks who opened the proposal and when, the answer has to be a query rather than an investigation. The table, the write path, and the three things that make it useless anyway.",
+    date: "2026-11-30",
+    readMinutes: 8,
+    url: "https://revercue.hashnode.dev/an-audit-log-for-shared-documents-what-to-record-what-to-skip-and-why-append-only-is-not-enough",
   },
   {
     platform: "hackernoon",
