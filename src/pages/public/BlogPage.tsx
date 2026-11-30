@@ -5,7 +5,12 @@ import { CROSSPOST_PLATFORMS, CROSSPOSTS, type CrossPostPlatform } from "../../l
 import { formatDate } from "../../lib/formatters";
 import { ProductCover, blogVisual } from "../../components/visuals/ProductCover";
 
-const CROSSPOST_ORDER: CrossPostPlatform[] = ["substack", "medium", "hashnode"];
+const CROSSPOST_ORDER: CrossPostPlatform[] = [
+  "substack",
+  "medium",
+  "hashnode",
+  "hackernoon",
+];
 
 export function BlogPage() {
   const [featured, ...rest] = BLOG_POSTS;

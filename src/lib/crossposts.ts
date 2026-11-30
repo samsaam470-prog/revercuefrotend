@@ -1,5 +1,5 @@
 /**
- * Pieces published off-site on Substack, Medium and Hashnode.
+ * Pieces published off-site on Substack, Medium, Hashnode and Hacker Noon.
  *
  * The blog page renders one section per platform, but only for posts that have
  * a `url` — an unpublished draft must never appear as a card. The markdown for
@@ -7,7 +7,11 @@
  * `scripts/crosspost/publish.mjs`, which records the live URL in
  * `content/crossposts/published.json`.
  */
-export type CrossPostPlatform = "substack" | "medium" | "hashnode";
+export type CrossPostPlatform =
+  | "substack"
+  | "medium"
+  | "hashnode"
+  | "hackernoon";
 
 export interface CrossPost {
   platform: CrossPostPlatform;
@@ -40,6 +44,12 @@ export const CROSSPOST_PLATFORMS: Record<
     home: "https://revercue.hashnode.dev/",
     blurb:
       "Engineering deep dives from the build: offline sync queues, signed share links and the Postgres policies behind them.",
+  },
+  hackernoon: {
+    name: "Hacker Noon",
+    home: "https://hackernoon.com/u/muhammadabdullah",
+    blurb:
+      "Longer pieces for engineers: browser encryption, deterministic PDFs, webhook idempotency and the accessibility of the documents we send.",
   },
 };
 
@@ -123,6 +133,45 @@ export const CROSSPOSTS: CrossPost[] = [
       "Multi-tenant documents with clients, collaborators and anonymous links. The policies are six lines; the mistakes are all in the joins.",
     date: "2026-11-29",
     readMinutes: 8,
+    url: null,
+  },
+  {
+    platform: "hackernoon",
+    title:
+      "Encrypting a shared link in the browser: keys, fragments, and the recovery problem",
+    excerpt:
+      "A capability URL is easy to build and hard to get right: AES-GCM, a key in the fragment, and the four places it quietly fails in production.",
+    date: "2026-11-30",
+    readMinutes: 8,
+    url: null,
+  },
+  {
+    platform: "hackernoon",
+    title:
+      "Your HTML-to-PDF pipeline is nondeterministic, and that is a testing problem",
+    excerpt:
+      "Same input, different bytes: fonts, the clock, page breaks and remote images, plus the paged-media rules that remove all four.",
+    date: "2026-11-30",
+    readMinutes: 7,
+    url: null,
+  },
+  {
+    platform: "hackernoon",
+    title:
+      "Webhooks that fire twice: idempotency for people who do not have a platform team",
+    excerpt:
+      "Retries, at-least-once delivery and the four columns that stop a duplicate from becoming a double charge.",
+    date: "2026-11-30",
+    readMinutes: 7,
+    url: null,
+  },
+  {
+    platform: "hackernoon",
+    title: "Your PDF is invisible to screen readers, and the fix is not a plugin",
+    excerpt:
+      "Tagged PDFs, reading order, and the four minutes of semantic HTML that make a business document usable by everyone.",
+    date: "2026-11-30",
+    readMinutes: 6,
     url: null,
   },
 ];
