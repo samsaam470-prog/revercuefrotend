@@ -44,6 +44,12 @@ import { HANDOVER_CHECKLIST_POST } from "./handoverChecklist";
 import { COMMUNICATION_LOG_POST } from "./communicationLog";
 import { DOCUMENT_RETENTION_POST } from "./documentRetention";
 import { FOLDER_STRUCTURE_POST } from "./folderStructure";
+import { HANDLING_CLIENT_FEEDBACK_POST } from "./handling-client-feedback";
+import { CHANGE_ORDER_PROCESS_POST } from "./change-order-process";
+import { INVOICE_TRANSPARENCY_POST } from "./invoice-transparency";
+import { FAQ_BOUNDARIES_POST } from "./faq-boundaries";
+import { COMMUNICATION_WITH_CLIENTS_POST } from "./communication-with-clients";
+import { CHOICE_AND_COMMITMENT_POST } from "./choice-and-commitment";
 
 /**
  * The November 2026 content batches. The first fifteen are five clusters of
@@ -100,4 +106,10 @@ export const BLOG_2027_POSTS: BlogPost[] = [
   COMMUNICATION_LOG_POST,
   DOCUMENT_RETENTION_POST,
   FOLDER_STRUCTURE_POST,
+  HANDLING_CLIENT_FEEDBACK_POST,
+  CHANGE_ORDER_PROCESS_POST,
+  INVOICE_TRANSPARENCY_POST,
+  FAQ_BOUNDARIES_POST,
+  COMMUNICATION_WITH_CLIENTS_POST,
+  CHOICE_AND_COMMITMENT_POST,
 ];
