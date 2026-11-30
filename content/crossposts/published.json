@@ -13,5 +13,35 @@
     "draftId": 227004037,
     "title": "The quiet economics of a link that expires",
     "status": "draft"
+  },
+  "medium:medium-1-twelve-fields.md": {
+    "title": "Twelve fields that make a client document machine-readable",
+    "url": "https://medium.com/@tripcue.official/twelve-fields-that-make-a-client-document-machine-readable-655b0d60bd94",
+    "status": "published"
+  },
+  "medium:medium-2-answer-engine-pricing-table.md": {
+    "title": "What an answer engine actually does with your pricing table",
+    "url": "https://medium.com/@tripcue.official/what-an-answer-engine-actually-does-with-your-pricing-table-e631d426703a",
+    "status": "published"
+  },
+  "medium:medium-3-four-clocks.md": {
+    "title": "The four clocks of a document",
+    "url": "https://medium.com/@tripcue.official/the-four-clocks-of-a-document-326a76e088a2",
+    "status": "published"
+  },
+  "medium:medium-4-sharing-proposals-effectively.md": {
+    "title": "Sharing proposals effectively: beyond the PDF",
+    "url": "https://medium.com/@tripcue.official/sharing-proposals-effectively-beyond-the-pdf",
+    "status": "published"
+  },
+  "medium:medium-5-embedded-questions-in-proposals.md": {
+    "title": "Embedded questions in proposals, not email threads",
+    "url": "https://medium.com/@tripcue.official/embedded-questions-in-proposals-not-email-threads",
+    "status": "published"
+  },
+  "medium:medium-6-tracking-what-happens-after-you-send.md": {
+    "title": "Tracking what happens after you send",
+    "url": "https://medium.com/@tripcue.official/tracking-what-happens-after-you-send",
+    "status": "published"
   }
 }
