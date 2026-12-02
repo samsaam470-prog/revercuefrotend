@@ -20,13 +20,14 @@
       "Freelance designers, developers, copywriters and consultants",
       "Small studios and agencies whose founder still writes the proposals"
     ],
-    "product_uses_ai": false,
-    "suggestion_basis": "Written rules: keyword matching, frequency counting and arithmetic over the user's own record.",
+    "product_uses_ai": true,
+    "suggestion_basis": "Revercue Bot and Ask the helper, learning only from the user's own data, plus written rules where a rule is enough.",
     "writing_helper": {
       "exists": true,
       "access": "inside_the_builders",
       "verified_in_this_environment": false
-    }
+    },
+    "ai_scope": "Revercue uses AI in a few optional places: Revercue Bot (organises client data, gives suggestions) and Ask the helper (rewrites a selected passage). Most of this runs on Revercue's own servers, not on a third-party service your data depends on. Your content is never used to train a model. The core document workflow does not depend on these features."
   },
   "availability": {
     "free_plan": "available",

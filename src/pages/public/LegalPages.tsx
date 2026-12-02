@@ -118,7 +118,7 @@ export function PrivacyPage() {
               <p>
                 We do not use your content to train anything. The helper that rewrites a selected
                 passage in the builders never sends that text to us, and we never store it; the
-                suggestions elsewhere are written rules over your own record. We do not build an
+                Revercue Bot and the suggestions learn only from your own record, to help you. Most of this runs on Revercue's own servers. We do not build an
                 advertising profile, and we do not sell or rent data to anyone.
               </p>
             </>

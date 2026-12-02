@@ -837,6 +837,12 @@ export const FAQS: Faq[] = [
     answer: "A failed sync keeps the offline copy and the lock in place, explains the reason, and allows a retry; nothing unsynced is discarded. If the device is lost or its storage is cleared, the offline copy cannot be recovered because it was never uploaded. The online document still holds the version from before preparation, so you reopen it, choose Release the lock without syncing, and start again.",
   },
 
+  {
+    id: 122,
+    group: "product",
+    question: "Does Revercue use AI?",
+    answer: "Yes, in a few optional places. Revercue Bot helps you organise your client data and gives suggestions while you work, and Ask the helper rewrites a passage you select. Most of this runs on Revercue's own servers, so your documents do not depend on a third-party AI service to work. Your content is never used to train a model, and the bot learns only from your own data to help you. The core document workflow works without these features.",
+  },
 ];
 
 export const FAQ_TOTAL = FAQS.length;
