@@ -1,6 +1,7 @@
 import { api } from "./client";
 import type { Paginated } from "../types/api";
 import type { VisualRequestPayload, VisualsResponse } from "../types/visuals";
+import type { SectionGuidePayload } from "../lib/templates/guidance";
 import type {
   Contract,
   DocContent,
@@ -88,6 +89,17 @@ export interface OrganizePayload {
     use_case: string;
     complexity: string;
     design: string;
+    industry?: string;
+    /** The template's own section guidance: the writer follows it. */
+    section_guides?: SectionGuidePayload[];
+    sections_meta?: { key: string; title: string; kind?: string; required?: boolean }[];
+    generation?: {
+      purpose: string;
+      audience: string;
+      industry_group: string;
+      tone_notes: string;
+      key_information: string[];
+    };
   };
   document_type?: "proposal" | "contract";
   document: { blocks: unknown[] };
@@ -99,6 +111,12 @@ export interface OrganizePayload {
     cta?: string;
     /** A contract's own scope clause. */
     scope?: string;
+    /** Contract details the author supplied, so a section is not flagged as missing them. */
+    payment_terms?: string;
+    parties?: string;
+    revisions?: string;
+    cancellation?: string;
+    jurisdiction?: string;
     packages?: { name: string; price?: number; deliverables?: string }[];
   };
 }
@@ -189,8 +207,16 @@ export const pipelineApi = {
         source: "deterministic_patterns";
         client_specific_notes: number;
         background_notes: number;
+        missing_information?: string[];
+        section_checks?: {
+          key: string;
+          title: string;
+          status: "complete" | "needs_information" | "review";
+          missing: string[];
+          notes: string[];
+        }[];
+        quality?: { complete: number; needs_information: number; review: number; repeated: string[] };
         warnings: string[];
-        missing_information: string[];
       };
     }>("/api/organize", body),
 

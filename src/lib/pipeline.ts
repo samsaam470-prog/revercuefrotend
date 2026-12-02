@@ -7,6 +7,8 @@ import {
   type ResearchFacts,
 } from "./brief";
 import { isAvailable, organize as helperOrganize, visualize } from "./webllm";
+import { sectionGuidePayload } from "./templates/guidance";
+import type { SectionGuide, TemplateGeneration, TemplateSection } from "./templates/types";
 import {
   filterVisualSuggestions,
   insertVisuals,
@@ -114,6 +116,11 @@ export interface PipelineTemplate {
   useCase: string;
   complexity: string;
   design: string;
+  /** The template's own structure and guidance, when it comes from the library. */
+  industry?: string;
+  sections?: TemplateSection[];
+  sectionGuides?: SectionGuide[];
+  generation?: TemplateGeneration;
 }
 
 export interface DraftPipelineInput {
@@ -347,6 +354,8 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
   let source: DraftPipelineResult["source"] = "pattern";
   let organized: Record<string, string> = {};
   let organizeWarnings: string[] = [];
+  /** Sections the checks say are still missing information. */
+  let sectionsNeedingInformation: string[] = [];
 
   // Layer 2 on the server: patterns, learned structure, and research-grounded
   // section copy. This is the copy the document actually uses.
@@ -371,6 +380,19 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
             use_case: template.useCase,
             complexity: template.complexity,
             design: template.design,
+            industry: template.industry,
+            // The template tells the writer what each section must achieve and
+            // what it may never invent.
+            section_guides: template.sectionGuides
+              ? sectionGuidePayload(template.sectionGuides)
+              : undefined,
+            sections_meta: template.sections?.map((section) => ({
+              key: section.key,
+              title: section.title,
+              kind: section.kind,
+              required: section.required,
+            })),
+            generation: template.generation,
           }
         : undefined,
       research: { notes: research.notes, facts: research.facts },
@@ -381,11 +403,20 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
         timeline: brief.timeline || undefined,
         cta: brief.cta || undefined,
         scope: brief.scope || undefined,
+        // Supplied contract details travel with the brief, so the section checks
+        // only report what is genuinely missing.
+        payment_terms: brief.paymentTerms || undefined,
+        parties: brief.parties || undefined,
+        revisions: brief.revisions || undefined,
+        cancellation: brief.cancellation || undefined,
         packages: brief.packages.length ? brief.packages : undefined,
       },
     });
     organized = response.sections ?? {};
     organizeWarnings = response.provenance?.warnings ?? [];
+    sectionsNeedingInformation = (response.provenance?.section_checks ?? [])
+      .filter((check) => check.status === "needs_information")
+      .map((check) => check.title);
     const result = response.result ?? {};
     if (!enriched.faqs.length) enriched.faqs = faqsFromPatterns(result.suggested_faqs);
     if (!enriched.packages.length) enriched.packages = packagesFromPatterns(result.suggested_packages);
@@ -410,16 +441,20 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
   if (Object.keys(organized).length) enriched.organized = organized;
 
   const written = applyOrganized(applyBrief(blocks, enriched), enriched);
-  const writingDetail = source === "helper"
+  const baseWritingDetail = source === "helper"
     ? "Draft copy organised from your brief and available research."
     : source === "backend"
       ? "Draft copy organised with backend patterns and supplied facts."
       : "Draft copy assembled locally with deterministic patterns.";
+  const missingDetail = sectionsNeedingInformation.length
+    ? ` ${sectionsNeedingInformation.length} section${sectionsNeedingInformation.length === 1 ? " needs" : "s need"} information before sharing: ${sectionsNeedingInformation.slice(0, 3).join(", ")}${sectionsNeedingInformation.length > 3 ? "…" : ""}.`
+    : "";
+  const writingDetail = `${baseWritingDetail}${missingDetail}`;
   await stage("writing", "done", organizeWarnings.length ? `${writingDetail} ${organizeWarnings.join(" ")}` : writingDetail);
 
   await stage("visuals", "running", "Finding visuals that fit each section; charts need real data.");
   const visualResult = withVisuals
-    ? await placeVisuals(id, written, enriched, kind)
+    ? await placeVisuals(id, written, enriched, kind, template?.sectionGuides)
     : { blocks: written, inserted: 0, attempted: 0, skipped: 0 };
   const visuals = visualResult.blocks;
   const visualCount = pipelineVisualCount(visuals);
@@ -456,15 +491,16 @@ async function placeVisuals(
   blocks: Block[],
   brief: Brief,
   kind: "proposal" | "contract",
+  guides?: SectionGuide[],
 ): Promise<{ blocks: Block[]; inserted: number; attempted: number; skipped: number }> {
-  const planned = planVisualRequests({ blocks, brief, kind });
+  const planned = planVisualRequests({ blocks, brief, kind, guides });
   const requests: VisualRequestPayload[] = [...planned];
 
   if (isAvailable() && planned.length < 6) {
     try {
       const suggestions = await visualize({ blocks }, brief.sections);
       requests.push(
-        ...filterVisualSuggestions(suggestions, { blocks, kind, existing: planned }),
+        ...filterVisualSuggestions(suggestions, { blocks, kind, existing: planned, guides }),
       );
     } catch {
       // On-device suggestions are optional; the deterministic plan stands.

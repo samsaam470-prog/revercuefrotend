@@ -1,5 +1,6 @@
 import type { Block } from "../../types";
 import { buildBlocks, previewDocument } from "./blueprint";
+import { generationForTemplate, guidesForTemplate } from "./guidance";
 import { CONTRACT_CATEGORIES, PROPOSAL_CATEGORIES } from "./factory";
 import { BUSINESS_PROPOSALS } from "./proposals-a";
 import {
@@ -25,6 +26,19 @@ import type {
 export * from "./types";
 export { DESIGN_FAMILIES, previewDocument, SECTION_SAMPLES } from "./blueprint";
 export type { PreviewBlock, PreviewKind } from "./blueprint";
+export {
+  GUIDED_SECTION_KEYS,
+  archetypeOf,
+  generationForTemplate,
+  guideForKey,
+  guideForSection,
+  guidesForTemplate,
+  industryGroupLabel,
+  industryGroupOf,
+  isCompleteGuide,
+  sectionGuidePayload,
+} from "./guidance";
+export type { IndustryGroup, SectionGuidePayload } from "./guidance";
 
 const PROPOSALS: DocumentTemplate[] = [
   ...BUSINESS_PROPOSALS,
@@ -42,8 +56,19 @@ const CONTRACTS: DocumentTemplate[] = [
   ...COMMERCIAL_CONTRACTS,
 ];
 
+/**
+ * Every library template carries the blocks the editor receives and the
+ * guidance the generation engine reads. Both come from the template, so a
+ * document is planned from its own structure rather than from hardcoded
+ * section names.
+ */
 function withBlocks(templates: DocumentTemplate[]): LibraryTemplate[] {
-  return templates.map((template) => ({ ...template, blocks: buildBlocks(template) }));
+  return templates.map((template) => ({
+    ...template,
+    blocks: buildBlocks(template),
+    sectionGuides: guidesForTemplate(template),
+    generation: template.generation ?? generationForTemplate(template),
+  }));
 }
 
 /** The source of truth for both libraries. */
@@ -56,23 +81,20 @@ export const PROPOSAL_TEMPLATES = TEMPLATE_LIBRARY.proposal;
 export const CONTRACT_TEMPLATES = TEMPLATE_LIBRARY.contract;
 
 /** The shape the builder pages and the pipeline already consume. */
+function toBuiltIn(template: LibraryTemplate, type: TemplateType): BuiltInTemplate {
+  return {
+    id: template.id,
+    name: template.name,
+    description: template.description,
+    suggested: template.suggested,
+    type,
+    blocks: template.blocks,
+  };
+}
+
 export const BUILT_IN_TEMPLATES: Record<TemplateType, BuiltInTemplate[]> = {
-  proposal: PROPOSAL_TEMPLATES.map(({ blocks, ...template }) => ({
-    id: template.id,
-    name: template.name,
-    description: template.description,
-    suggested: template.suggested,
-    type: "proposal",
-    blocks,
-  })),
-  contract: CONTRACT_TEMPLATES.map(({ blocks, ...template }) => ({
-    id: template.id,
-    name: template.name,
-    description: template.description,
-    suggested: template.suggested,
-    type: "contract",
-    blocks,
-  })),
+  proposal: PROPOSAL_TEMPLATES.map((template) => toBuiltIn(template, "proposal")),
+  contract: CONTRACT_TEMPLATES.map((template) => toBuiltIn(template, "contract")),
 };
 
 export function isBuiltIn(id: string): boolean {

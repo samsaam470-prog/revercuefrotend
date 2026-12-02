@@ -1,5 +1,7 @@
 import type { Block, ChartData, DiagramData } from "../types";
 import type { Brief } from "./brief";
+import { guideForSection } from "./templates/guidance";
+import type { SectionGuide, TemplateVisualType } from "./templates/types";
 import type {
   ChartSpec,
   DiagramSpec,
@@ -22,6 +24,8 @@ import type {
 
 const VISUAL_TYPES: VisualAssetType[] = ["image", "icon", "chart", "diagram", "svg"];
 const EXISTING_VISUAL_TYPES = new Set<string>(["image", "icon", "graph", "diagram", "svg"]);
+/** Blocks that already render a sequence, so a diagram of it would repeat them. */
+const SEQUENCE_BLOCK_TYPES = new Set<string>(["timeline"]);
 
 /** Sections where a picture adds nothing a table or clause does not already say. */
 const NO_VISUAL_SECTIONS = new Set([
@@ -37,10 +41,6 @@ const NO_VISUAL_SECTIONS = new Set([
   "embedded_questions",
   "confidentiality",
 ]);
-
-const IMAGE_SECTIONS = new Set(["introduction", "about", "overview"]);
-const ICON_SECTIONS = new Set(["what_is_included", "deliverables", "services", "what_s_included"]);
-const DIAGRAM_SECTIONS = new Set(["process", "how_it_works", "methodology", "approach", "timeline"]);
 
 const MAX_REQUESTS = 6;
 
@@ -276,7 +276,9 @@ function sectionsOf(blocks: Block[]): SectionInfo[] {
   const sections: SectionInfo[] = [];
   let current: SectionInfo | null = null;
   blocks.forEach((block, index) => {
-    if (block.type === "heading") {
+    // An h1 is the document's title, not a section: a visual planned for it
+    // would land on the cover page, above the first real heading.
+    if (block.type === "heading" && block.level !== "h1") {
       if (current) current.endIndex = index;
       current = {
         key: sectionKey(block.text || ""),
@@ -305,41 +307,172 @@ function anchorIn(section: SectionInfo, blocks: Block[]): Block | null {
   return blocks[section.headingIndex] ?? null;
 }
 
-function timelineSteps(blocks: Block[], brief: Brief): string[] {
+function sectionSlice(blocks: Block[], section: SectionInfo): Block[] {
+  if (section.headingIndex < 0) return [];
+  return blocks.slice(section.headingIndex + 1, section.endIndex);
+}
+
+/**
+ * An ordered sequence, and where it came from. Only two sources are trusted:
+ * a timeline block the author already has, or the timeline entered in the
+ * brief. A bullet list is not an order, so it is never turned into a flow.
+ */
+function orderedSteps(blocks: Block[], brief: Brief): { steps: string[]; fromBlockId?: string } {
   for (const block of blocks) {
     if (block.type !== "timeline" || !block.items?.length) continue;
     const steps = block.items.map((item) => text(item.label, 80)).filter(Boolean);
-    if (steps.length >= 2) return steps.slice(0, 8);
+    if (steps.length >= 2) return { steps: steps.slice(0, 8), fromBlockId: block.id };
   }
-  const fromBrief = (brief.timeline || "")
+  const raw = (brief.timeline || "").trim();
+  const separated = raw
     .split(/\n|→|->|;|\|/)
     .map((step) => text(step, 80))
     .filter(Boolean);
-  return fromBrief.length >= 2 ? fromBrief.slice(0, 8) : [];
+  // "Discovery, Design, Build, Launch" is a list; "eight weeks, starting in
+  // March" is a sentence, so a comma split only counts when it reads as a list.
+  const commaParts = raw
+    .split(/,/)
+    .map((step) => text(step, 80))
+    .filter(Boolean);
+  const steps = separated.length >= 2 ? separated : commaParts.length >= 3 ? commaParts : [];
+  return { steps: steps.slice(0, 8) };
+}
+
+/** True when the page already renders a sequence of its own. */
+function rendersSequence(blocks: Block[]): boolean {
+  return blocks.some(
+    (block) => SEQUENCE_BLOCK_TYPES.has(block.type) && (block.items?.length ?? 0) >= 2,
+  );
+}
+
+/**
+ * Numbers the author supplied. The only honest source for a chart: the prices
+ * they entered for their packages. No brief data means no chart.
+ */
+export function chartSeriesFromBrief(brief: Brief): { labels: string[]; values: number[]; unit?: string } | null {
+  const priced = brief.packages.filter(
+    (item) => typeof item.price === "number" && Number.isFinite(item.price),
+  );
+  if (priced.length < 2 || priced.length > 8) return null;
+  const labels = priced.map((item) => text(item.name, 40));
+  const values = priced.map((item) => Number(item.price));
+  if (labels.some((label) => !label)) return null;
+  const unit = text(brief.currency, 12);
+  return unit ? { labels, values, unit } : { labels, values };
+}
+
+/** The template's own guidance, or guidance derived from the section key. */
+function guideFor(section: SectionInfo, input: VisualPlanInput): SectionGuide {
+  const explicit = input.guides?.find((guide) => guide.key === section.key);
+  if (explicit) return explicit;
+  return guideForSection(
+    { title: section.title, key: section.key },
+    { industry: input.brief.industry },
+  );
+}
+
+function anchorFor(
+  section: SectionInfo,
+  blocks: Block[],
+  placement: SectionGuide["visual"]["placement"],
+): Block | null {
+  if (section.headingIndex < 0) return null;
+  const inside = sectionSlice(blocks, section);
+  if (!inside.length) return blocks[section.headingIndex] ?? null;
+  if (placement === "end") return inside[inside.length - 1];
+  if (placement === "after_list") {
+    const list = inside.find((block) => block.type === "list" && (block.items?.length ?? 0) > 0);
+    if (list) return list;
+  }
+  return anchorIn(section, blocks);
 }
 
 /**
  * Deterministic plan first. The on-device helper may add suggestions, but only
  * ones that pass the same relevance and section rules.
  */
-export function planVisualRequests(input: {
+export interface VisualPlanInput {
   blocks: Block[];
   brief: Brief;
   kind: "proposal" | "contract";
-}): VisualRequestPayload[] {
+  /**
+   * The selected template's section guidance. When it is absent the guide is
+   * derived from each heading, so older callers keep working unchanged.
+   */
+  guides?: SectionGuide[];
+}
+
+/**
+ * The visual kinds worth trying for a section, best first. A contract never
+ * gets decorative imagery: only a process diagram, and only when real steps
+ * exist.
+ */
+function candidateTypes(guide: SectionGuide, kind: "proposal" | "contract"): TemplateVisualType[] {
+  const allowed: TemplateVisualType[] = guide.visual.allowed.filter((type) => type !== "svg");
+  const preferred = guide.visual.preferred;
+  const ordered = preferred && allowed.includes(preferred) ? [preferred, ...allowed] : allowed;
+  const unique = Array.from(new Set(ordered));
+  return kind === "contract" ? unique.filter((type) => type === "diagram") : unique;
+}
+
+/**
+ * Deterministic plan first. The on-device helper may add suggestions, but only
+ * ones that pass the same relevance and section rules.
+ *
+ * Every decision comes from the section's own guidance:
+ *  - no visual where the template says the section is text-first;
+ *  - a chart only from numbers the author supplied;
+ *  - a diagram only from a real ordered sequence, and never one the page
+ *    already renders as a timeline;
+ *  - an icon only beside a list that actually exists;
+ *  - one visual per section, placed where the guidance asks.
+ */
+export function planVisualRequests(input: VisualPlanInput): VisualRequestPayload[] {
   const { blocks, brief, kind } = input;
   const requests: VisualRequestPayload[] = [];
   const sections = sectionsOf(blocks);
   const hasImage = blocks.some((block) => block.type === "image");
-  const steps = timelineSteps(blocks, brief);
+  const { steps } = orderedSteps(blocks, brief);
+  const stepsAlreadyRendered = rendersSequence(blocks);
+  const series = chartSeriesFromBrief(brief);
 
   for (const section of sections) {
     if (!section.key || section.hasVisual || requests.length >= MAX_REQUESTS) continue;
-    const anchor = anchorIn(section, blocks);
+    if (NO_VISUAL_SECTIONS.has(section.key)) continue;
+
+    const guide = guideFor(section, input);
+    const inside = sectionSlice(blocks, section);
+    // A heading with nothing under it (a cover title, a divider) has no content
+    // to illustrate.
+    if (!inside.length) continue;
+    const listBlock = inside.find(
+      (block) => block.type === "list" && (block.items?.length ?? 0) > 0,
+    );
+    const anchor = anchorFor(section, blocks, guide.visual.placement);
     if (!anchor) continue;
 
-    if (kind === "contract") {
-      if (DIAGRAM_SECTIONS.has(section.key) && steps.length >= 2) {
+    for (const type of candidateTypes(guide, kind)) {
+      if (type === "image") {
+        if (hasImage) continue;
+        const subject = text(brief.service, 120) || text(brief.industry, 120);
+        if (!subject) continue;
+        requests.push({ afterBlockId: anchor.id, section_id: anchor.id, type: "image", query: subject });
+        break;
+      }
+
+      if (type === "icon") {
+        if (!listBlock) continue;
+        const topic = text(listBlock.items?.[0]?.label, 80);
+        if (!topic) continue;
+        requests.push({ afterBlockId: listBlock.id, section_id: anchor.id, type: "icon", query: topic });
+        break;
+      }
+
+      if (type === "diagram") {
+        // The page already shows this sequence as a timeline: a diagram would
+        // repeat the same information in a second form.
+        if (steps.length < 2 || stepsAlreadyRendered) continue;
+        if (inside.some((block) => SEQUENCE_BLOCK_TYPES.has(block.type))) continue;
         requests.push({
           afterBlockId: anchor.id,
           section_id: anchor.id,
@@ -347,42 +480,21 @@ export function planVisualRequests(input: {
           query: section.title,
           data: { steps },
         });
+        break;
       }
-      continue;
-    }
 
-    if (IMAGE_SECTIONS.has(section.key) && !hasImage) {
-      const subject = text(brief.service, 120) || text(brief.industry, 120);
-      if (subject) {
-        requests.push({ afterBlockId: anchor.id, section_id: anchor.id, type: "image", query: subject });
-      }
-      continue;
-    }
-
-    if (ICON_SECTIONS.has(section.key)) {
-      const listBlock = blocks
-        .slice(section.headingIndex, section.endIndex)
-        .find((block) => block.type === "list" && block.items?.length);
-      const topic = text(listBlock?.items?.[0]?.label, 80) || text(brief.service, 80);
-      if (topic) {
+      if (type === "chart") {
+        if (!series) continue;
+        if (inside.some((block) => block.type === "packages" || block.type === "pricing_table" || block.type === "graph")) continue;
         requests.push({
-          afterBlockId: (listBlock ?? anchor).id,
+          afterBlockId: anchor.id,
           section_id: anchor.id,
-          type: "icon",
-          query: topic,
+          type: "chart",
+          query: section.title,
+          data: { ...series, title: section.title },
         });
+        break;
       }
-      continue;
-    }
-
-    if (DIAGRAM_SECTIONS.has(section.key) && steps.length >= 2) {
-      requests.push({
-        afterBlockId: anchor.id,
-        section_id: anchor.id,
-        type: "diagram",
-        query: section.title,
-        data: { steps },
-      });
     }
   }
 
@@ -392,7 +504,12 @@ export function planVisualRequests(input: {
 /** Filters whatever the helper proposed through the same rules. */
 export function filterVisualSuggestions(
   suggestions: unknown[],
-  input: { blocks: Block[]; kind: "proposal" | "contract"; existing: VisualRequestPayload[] },
+  input: {
+    blocks: Block[];
+    kind: "proposal" | "contract";
+    existing: VisualRequestPayload[];
+    guides?: SectionGuide[];
+  },
 ): VisualRequestPayload[] {
   const byId = new Map(input.blocks.map((block) => [block.id, block]));
   const sections = sectionsOf(input.blocks);
@@ -419,6 +536,14 @@ export function filterVisualSuggestions(
     if (NO_VISUAL_SECTIONS.has(section.key)) continue;
     if (usedSections.has(section.title)) continue;
     if (input.kind === "contract") continue;
+    // The template decides whether a visual belongs in this section at all.
+    const guide =
+      input.guides?.find((entry) => entry.key === section.key) ??
+      guideForSection({ title: section.title, key: section.key });
+    if (!guide.visual.allowed.includes(type as TemplateVisualType)) continue;
+    const inside = input.blocks.slice(section.headingIndex, section.endIndex);
+    if (type === "icon" && !inside.some((block) => block.type === "list")) continue;
+    if (type === "image" && input.blocks.some((block) => block.type === "image")) continue;
     const query = text(raw.query, 120);
     if (query.length < 3) continue;
     accepted.push({ afterBlockId, section_id: afterBlockId, type, query });

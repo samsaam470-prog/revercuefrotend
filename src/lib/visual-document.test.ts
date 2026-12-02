@@ -128,14 +128,86 @@ describe("asset to block", () => {
 });
 
 describe("visual planning", () => {
-  it("proposes a section-appropriate image, icon and diagram, never a pricing image", () => {
+  it("proposes a section-appropriate image and icon, never a pricing image", () => {
     const requests = planVisualRequests({ blocks: sectionDoc(), brief, kind: "proposal" });
-    expect(requests.map((request) => request.type)).toEqual(["image", "icon", "diagram"]);
+    expect(requests.map((request) => request.type)).toEqual(["image", "icon"]);
     expect(requests[0].afterBlockId).toBe("p-intro");
     expect(requests[1].afterBlockId).toBe("l-included");
-    expect(requests[2].afterBlockId).toBe("p-process");
     expect(requests.every((request) => !request.afterBlockId.includes("pricing"))).toBe(true);
-    expect(requests[2].data).toEqual({ steps: ["Discovery", "Design", "Build", "Launch"] });
+  });
+
+  it("does not redraw a timeline the page already renders as a diagram", () => {
+    // The Process section already holds the four phases as a timeline block.
+    // A flow diagram of the same steps would repeat that information.
+    const requests = planVisualRequests({ blocks: sectionDoc(), brief, kind: "proposal" });
+    expect(requests.some((request) => request.type === "diagram")).toBe(false);
+  });
+
+  it("still plans a diagram from the brief when nothing on the page shows the sequence", () => {
+    const blocks = sectionDoc().filter((block) => block.type !== "timeline");
+    const requests = planVisualRequests({ blocks, brief, kind: "proposal" });
+    const diagram = requests.find((request) => request.type === "diagram");
+    expect(diagram?.afterBlockId).toBe("p-process");
+    expect(diagram?.data).toEqual({ steps: ["Discovery", "Design", "Build", "Launch"] });
+  });
+
+  it("never charts numbers the author did not supply", () => {
+    const blocks: Block[] = [
+      { id: "h-fin", type: "heading", level: "h2", text: "Financial analysis" },
+      { id: "p-fin", type: "paragraph", text: "The analysis covers the last two years." },
+    ];
+    const withoutData = planVisualRequests({
+      blocks,
+      brief: { ...brief, packages: [] },
+      kind: "proposal",
+      guides: [
+        {
+          key: "financial_analysis",
+          title: "Financial analysis",
+          purpose: "Presents the analysis.",
+          required: true,
+          omittable: false,
+          writing: { objective: "Report the findings.", include: ["figures"], avoid: ["invented figures"], detail: "standard" },
+          visual: { allowed: ["chart"], preferred: "chart", requires_real_data: true },
+          validation: { min_length: 80, expects: ["facts"], never_invent: ["statistics"] },
+          requires: [],
+        },
+      ],
+    });
+    expect(withoutData).toEqual([]);
+
+    const withData = planVisualRequests({
+      blocks,
+      brief: {
+        ...brief,
+        currency: "GBP",
+        packages: [
+          { name: "Essential", price: 1200 },
+          { name: "Growth", price: 2400 },
+        ],
+      },
+      kind: "proposal",
+      guides: [
+        {
+          key: "financial_analysis",
+          title: "Financial analysis",
+          purpose: "Presents the analysis.",
+          required: true,
+          omittable: false,
+          writing: { objective: "Report the findings.", include: ["figures"], avoid: ["invented figures"], detail: "standard" },
+          visual: { allowed: ["chart"], preferred: "chart", requires_real_data: true },
+          validation: { min_length: 80, expects: ["facts"], never_invent: ["statistics"] },
+          requires: [],
+        },
+      ],
+    });
+    expect(withData).toHaveLength(1);
+    expect(withData[0].type).toBe("chart");
+    expect(withData[0].data).toMatchObject({
+      labels: ["Essential", "Growth"],
+      values: [1200, 2400],
+      unit: "GBP",
+    });
   });
 
   it("does not add a second cover image when the document already has one", () => {
@@ -150,8 +222,19 @@ describe("visual planning", () => {
     expect(requests.some((request) => request.type === "diagram")).toBe(false);
   });
 
-  it("restricts contract visuals to a diagram built from real milestones", () => {
+  it("keeps a contract text-first when the page already shows the sequence", () => {
     const requests = planVisualRequests({ blocks: sectionDoc(), brief, kind: "contract" });
+    expect(requests).toEqual([]);
+  });
+
+  it("allows a contract only a diagram built from real, unrendered milestones", () => {
+    // No timeline block, so the phases are not on the page yet: the diagram
+    // adds a second, useful view of the sequence instead of repeating it.
+    const blocks = sectionDoc().filter(
+      (block) => block.type !== "timeline" && block.id !== "h-pricing" && block.id !== "p-pricing",
+    );
+    const requests = planVisualRequests({ blocks, brief, kind: "contract" });
+    expect(requests.length).toBeGreaterThan(0);
     expect(requests.every((request) => request.type === "diagram")).toBe(true);
     expect(requests.every((request) => Array.isArray((request.data as { steps?: string[] }).steps))).toBe(true);
   });

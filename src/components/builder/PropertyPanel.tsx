@@ -33,6 +33,18 @@ export function PropertyPanel({
     setPreviewFailed(false);
   }, [block?.url, block?.svg]);
 
+  /** The heading this block sits under, so a rewrite knows its section. */
+  const sectionTitle = (() => {
+    const blocks = doc.blocks ?? [];
+    const index = blocks.findIndex((entry) => entry.id === block?.id);
+    if (index < 0) return undefined;
+    for (let cursor = index; cursor >= 0; cursor -= 1) {
+      if (blocks[cursor].type === "heading") return blocks[cursor].text || undefined;
+    }
+    return undefined;
+  })();
+  const helperContext = { sectionTitle, tone: doc.tone };
+
   const setItems = (items: Block["items"]) => onChange({ items });
   const setMeta = (patch: Record<string, string | number | boolean>) =>
     onChange({ meta: { ...block?.meta, ...patch } });
@@ -121,6 +133,7 @@ export function PropertyPanel({
           value={block.text || ""}
           onChange={(value) => onChange({ text: value })}
           rows={block.type === "paragraph" ? 5 : 2}
+          context={helperContext}
         />
       )}
 
@@ -397,6 +410,7 @@ export function PropertyPanel({
             value={block.faqs?.[0]?.answer || ""}
             onChange={(value) => onChange({ faqs: [{ question: block.faqs?.[0]?.question || "", answer: value }] })}
             rows={4}
+            context={helperContext}
           />
         </>
       )}

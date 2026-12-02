@@ -281,27 +281,89 @@ function friendly(value: string): string {
   return grammar(output);
 }
 
-function expand(value: string): string {
-  const base = grammar(value);
-  const sentences = base.split(/(?<=[.!?])\s+/).filter(Boolean);
-  if (sentences.length >= 3) return base;
-  return `${base} This keeps the scope, the price and the timing clear before any work starts.`;
+/**
+ * What the helper knows about the document it is working on. It is optional:
+ * the deterministic rules still apply without it, and every field is only used
+ * to make the rewrite specific to this document.
+ */
+export interface HelperContext {
+  sectionTitle?: string;
+  documentTitle?: string;
+  clientName?: string;
+  businessName?: string;
+  industry?: string;
+  service?: string;
+  tone?: string;
+  kind?: "proposal" | "contract";
+}
+
+/** One line describing the document, used in both the prompt and the panel. */
+export function describeContext(context?: HelperContext): string {
+  if (!context) return "";
+  const parts = [
+    context.kind === "contract" ? "contract" : context.kind === "proposal" ? "proposal" : "",
+    context.sectionTitle ? `section "${context.sectionTitle}"` : "",
+    context.clientName && context.clientName !== "the client" ? `for ${context.clientName}` : "",
+    context.service ? `about ${context.service}` : context.industry ? `in ${context.industry}` : "",
+    context.tone ? `${context.tone} tone` : "",
+  ].filter(Boolean);
+  return parts.join(", ");
+}
+
+/** Replaces the vague subject with the one this document is actually about. */
+function useSuppliedNames(value: string, context?: HelperContext): string {
+  let output = value;
+  const client = context?.clientName?.trim();
+  const business = context?.businessName?.trim();
+  if (client && client !== "the client") {
+    output = output.replace(/\bthe client\b/gi, client).replace(/\byour client\b/gi, client);
+  }
+  if (business) {
+    output = output.replace(/\bour (?:business|company|studio|agency|team)\b/gi, business);
+  }
+  return output;
+}
+
+/** Rewrites for the industry by naming the actual service, never a new claim. */
+function forThisIndustry(value: string, context?: HelperContext): string {
+  const industry = context?.industry?.trim();
+  const service = context?.service?.trim();
+  let output = value;
+  if (service) {
+    output = output.replace(/\bthis project\b/gi, service).replace(/\bthe work\b/gi, service);
+  }
+  if (industry && !output.toLowerCase().includes(industry.toLowerCase().slice(0, 5))) {
+    const base = output.replace(/[.!?]\s*$/, "");
+    output = `${base}. The stages, review points and deliverables described here are the ones agreed for this engagement in ${industry.toLowerCase()}.`;
+  }
+  return output;
 }
 
 /**
  * The rewrite without the engine: deterministic writing rules. This is what
  * the helper falls back to, so selecting a passage always produces a change
  * rather than a spinner that never resolves.
+ *
+ * With document context the same rules become specific: "the client" becomes
+ * the client's name, "this project" becomes the service, and an expansion adds
+ * a sentence about this engagement rather than a generic one.
  */
-export function localRewrite(text: string, instruction: string): string {
+export function localRewrite(text: string, instruction: string, context?: HelperContext): string {
   const original = text.trim();
   if (!original) return original;
   const ask = instruction.toLowerCase();
 
-  if (/formal|professional|business/.test(ask)) return formal(original);
-  if (/friendly|warm|casual|softer/.test(ask)) return friendly(original);
+  if (/missing|what.*(need|add)|gap|incomplete|suggest/.test(ask)) return localMissingAdvice(context);
+  if (/client-specific|specific to|for this client|personalis|personaliz|client name/.test(ask)) {
+    return grammar(forThisIndustry(useSuppliedNames(original, context), context));
+  }
+  if (/industry|sector|market-specific|tailor/.test(ask)) {
+    return grammar(forThisIndustry(useSuppliedNames(original, context), context));
+  }
+  if (/formal|professional|business/.test(ask)) return formal(useSuppliedNames(original, context));
+  if (/friendly|warm|casual|softer/.test(ask)) return friendly(useSuppliedNames(original, context));
   if (/concise|shorter|short|tight|trim|cut/.test(ask)) return grammar(shorten(original));
-  if (/expand|longer|detail|elaborate/.test(ask)) return expand(original);
+  if (/expand|longer|detail|elaborate/.test(ask)) return expand(original, context);
   if (/simple|plain|clear|readab/.test(ask)) return grammar(applyRules(splitLongSentences(original), TIGHTEN_PHRASES));
   if (/grammar|typo|proof|spelling|punctuat/.test(ask)) return grammar(original);
   if (/word|reword|rephrase|different/.test(ask)) return grammar(applyRules(original, WORDING));
@@ -310,19 +372,56 @@ export function localRewrite(text: string, instruction: string): string {
   return tightened || grammar(original);
 }
 
+function expand(value: string, context?: HelperContext): string {
+  const base = grammar(value);
+  const sentences = base.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (sentences.length >= 3) return base;
+  const client = context?.clientName && context.clientName !== "the client" ? ` for ${context.clientName}` : "";
+  const subject = context?.service ? ` ${context.service}` : " the scope";
+  return `${base} This sets out${subject}${client}, the price and the timing before any work starts.`;
+}
+
+/**
+ * Tells the author what this section still needs, from the document context.
+ * It is advice, not invented copy, so it names the gap and stops.
+ */
+export function localMissingAdvice(context?: HelperContext): string {
+  const section = context?.sectionTitle?.toLowerCase() || "this section";
+  const needs: string[] = [];
+  // What this document type always needs comes first, then the client facts.
+  if (context?.kind === "contract") {
+    needs.push("the governing law", "the contracting parties", "the agreed payment terms");
+  } else {
+    needs.push("the agreed timeline", "the confirmed price");
+  }
+  if (!context?.clientName || context.clientName === "the client") needs.push("the client's name");
+  if (!context?.service) needs.push("the service or scope being proposed");
+  if (!context?.industry) needs.push("the client's industry");
+  const target = section === "this section" ? "this section" : section;
+  return `To finish ${target}, add ${needs.slice(0, 3).join(", ")}. Anything already supplied in the brief is used first; nothing here is guessed.`;
+}
+
 /** The inline "ask the helper" rewrite. */
-export async function rewrite(text: string, instruction: string): Promise<string> {
+export async function rewrite(
+  text: string,
+  instruction: string,
+  context?: HelperContext,
+): Promise<string> {
   const engine = isAvailable() ? await withTimeout(loadEngine(), 1500) : null;
   if (engine) {
+    const where = describeContext(context);
     const response = await withTimeout(
       engine.chat.completions.create({
         messages: [
           {
             role: "system",
             content:
-              "You rewrite one passage of a client document. Keep every fact. Return only the rewritten passage, with no explanation.",
+              "You rewrite one passage of a client document. Keep every fact. Use the document context only to make the wording specific. Never add a price, a date, a name or a result that is not in the passage or the context. Return only the rewritten passage, with no explanation.",
           },
-          { role: "user", content: `Instruction: ${instruction}\nPassage:\n${text}` },
+          {
+            role: "user",
+            content: `${where ? `Document: ${where}\n` : ""}Instruction: ${instruction}\nPassage:\n${text}`,
+          },
         ],
         temperature: 0.4,
         max_tokens: 500,
@@ -332,23 +431,59 @@ export async function rewrite(text: string, instruction: string): Promise<string
     const written = response?.choices?.[0]?.message?.content?.trim();
     if (written) return written;
   }
-  return localRewrite(text, instruction);
+  return localRewrite(text, instruction, context);
+}
+
+/**
+ * A short client message built from the record itself, for when the engine is
+ * unavailable. It quotes what was supplied and asks for the decision; it does
+ * not invent progress.
+ */
+export function localMessage(context: string): string {
+  const sentences = context
+    .split(/\n+/)
+    .map((line) => line.replace(/^[-*•]\s*/, "").trim())
+    .filter((line) => line.length > 12);
+  const first = sentences[0]?.replace(/[.!?]+$/, "") ?? "";
+  const last = sentences.length > 1 ? sentences[sentences.length - 1].replace(/[.!?]+$/, "") : "";
+  const opening = first ? `Here is where things stand: ${first}.` : "Here is the latest on your document.";
+  const close = last && last !== first ? ` ${last.charAt(0).toUpperCase()}${last.slice(1)}.` : "";
+  return `${opening}${close} Tell me if you would like anything changed before I send it.`;
 }
 
 /** The writing area in the client record. */
-export async function suggestMessage(context: string): Promise<string> {
-  return complete(
+export async function suggestMessage(context: string, helper?: HelperContext): Promise<string> {
+  const written = await complete(
     "You draft a short, warm, specific message to a client. Two or three sentences. No greeting formula, no signature, no emoji.",
-    context,
+    helper ? `Document: ${describeContext(helper)}\n${context}` : context,
     220,
   );
+  return written || localMessage(context);
+}
+
+/** Extractive fallback: the first and last supplied sentence, nothing new. */
+export function localSummary(text: string): string {
+  const parts = text
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => part.replace(/\s+/g, " ").trim())
+    .filter((part) => part.length > 8);
+  if (!parts.length) return "";
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  return first === last ? first : `${first} ${last}`;
 }
 
 /** The 15-day summary on the client record. */
 export async function summarize(text: string): Promise<string> {
-  return complete(
+  const written = await complete(
     "You summarize a client relationship in three plain sentences: what was sent, what the client did, and what is next. No praise, no filler.",
     text,
     260,
   );
+  return written || localSummary(text);
+}
+
+/** True when this browser can run the helper at all. */
+export function helperAvailable(): boolean {
+  return isAvailable();
 }

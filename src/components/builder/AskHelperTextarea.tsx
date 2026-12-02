@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bold, Italic, Sparkles, Trash2, Underline } from "lucide-react";
-import { rewrite } from "../../lib/webllm";
+import { describeContext, helperAvailable, rewrite, type HelperContext } from "../../lib/webllm";
 
 const QUICK_ACTIONS = [
   "make it formal",
@@ -10,6 +10,9 @@ const QUICK_ACTIONS = [
   "fix the grammar",
   "simplify",
   "change the wording",
+  "make it more client-specific",
+  "make it industry-specific",
+  "what information is missing?",
 ];
 
 const SIZES = [12, 14, 16, 18, 22, 28];
@@ -23,6 +26,8 @@ export interface AskHelperTextareaProps {
   helper?: string;
   placeholder?: string;
   required?: boolean;
+  /** The section and document this field belongs to, so a rewrite is specific. */
+  context?: HelperContext;
 }
 
 /**
@@ -40,6 +45,7 @@ export function AskHelperTextarea({
   helper,
   placeholder,
   required,
+  context,
 }: AskHelperTextareaProps) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const skipSelect = useRef(false);
@@ -128,7 +134,7 @@ export function AskHelperTextarea({
     setBusy(true);
     setFailed(false);
     setResult("");
-    const rewritten = await rewrite(target, action);
+    const rewritten = await rewrite(target, action, context);
     setBusy(false);
     if (!rewritten) {
       setFailed(true);
@@ -270,6 +276,16 @@ export function AskHelperTextarea({
               Ask
             </button>
           </div>
+
+          {context && describeContext(context) && (
+            <p className="caption">Working on: {describeContext(context)}</p>
+          )}
+          {!helperAvailable() && (
+            <p className="caption">
+              This browser cannot run the on-device helper, so the editing rules are used instead. They still
+              rewrite the text and never add facts.
+            </p>
+          )}
 
           <p className="ask-helper-before">
             <span className="caption">Before{selection ? " (selection)" : " (whole field)"}</span>
