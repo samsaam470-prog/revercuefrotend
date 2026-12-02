@@ -1250,5 +1250,70 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "revercue-bot-now-available",
+    "date": "2026-12-02",
+    "status": "Live",
+    "title": "Revercue Bot is now available",
+    "summary": "Revercue Bot is now available in Revercue. It is an assistant that works with you inside your own workspace. It helps you organise your client data, rewrites passages in the document you are editing through Ask the helper, and gives suggestions while you work on a proposal, contract, form or invoice. The bot learns only from your own data, and only to help you. It is not trained on every user's data, and what you enter is not used to build a general model for other users. This announcement explains what the bot does, how it learns, and how to start using it. You can start using it straight away from the builders and the client record, with no setup. Ask the helper and the bot are the two places you will notice it most, and the rest of this page explains how each one works and what it is for.",
+    "links": [
+      {
+        "label": "Ask the helper guide",
+        "to": "/guides/ask-the-helper"
+      },
+      {
+        "label": "Revercue features",
+        "to": "/features"
+      },
+      {
+        "label": "Contact",
+        "to": "/contact"
+      }
+    ],
+    "body": [
+      {
+        "heading": "What Revercue Bot is",
+        "paragraphs": [
+          "Revercue Bot is an assistant that works inside Revercue. It is there to help you with the parts of client work that take time: getting client information into the right shape, tightening a passage of text, and deciding what to do next on a document or a client.",
+          "It is available now, inside the product you already use. You do not need to install anything or create a second account."
+        ]
+      },
+      {
+        "heading": "What it helps you organise",
+        "paragraphs": [
+          "The bot helps you organise the data you already enter. It can turn scattered notes about a client into the sections of a proposal or a requirement form, so the information lands where it belongs instead of being retyped.",
+          "It works with what you give it. It does not invent facts about your client or your business, and it leaves gaps visible so you can fill them in."
+        ]
+      },
+      {
+        "heading": "Rewriting with Ask the helper",
+        "paragraphs": [
+          "Ask the helper is the way the bot rewrites text. Select a passage in a proposal, contract, form or invoice, choose an action or type an instruction, and read the suggestion. Your text changes when you keep the suggestion, not before.",
+          "Use it for the things that are hard to get right by hand: making a paragraph shorter, clearer or more formal, or matching the tone you use with a client."
+        ]
+      },
+      {
+        "heading": "Suggestions while you work",
+        "paragraphs": [
+          "While you build a document, the bot can offer suggestions: a section that is still empty, a term that does not match the rest of the document, or a next step for the client. Each suggestion is something you can accept, change or ignore.",
+          "The suggestions are meant to save you time on the routine parts of the work. The decisions about price, scope and wording stay with you."
+        ]
+      },
+      {
+        "heading": "How it learns, and what it does not do",
+        "paragraphs": [
+          "The bot learns only from your own data, and only so that it can help you. It is not trained on every user's data. What you enter is not used to build a general model for other users.",
+          "Because it learns from your own work, it gets more useful the more you use Revercue for your own clients, and it does not carry one client's details into another client's document."
+        ]
+      },
+      {
+        "heading": "How to start",
+        "paragraphs": [
+          "Open a proposal, contract, form or invoice, or a client record, and look for the bot and Ask the helper in the builder. Select a passage to rewrite it, or start from a section that needs organising.",
+          "If something does not work the way you expected, tell us through the contact form. Include the document type and what you were trying to do, so we can find the problem."
+        ]
+      }
+    ]
   }
 ]
