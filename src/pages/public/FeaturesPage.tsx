@@ -190,7 +190,7 @@ export function FeaturesPage() {
         {FOUNDER_NOTE.map((paragraph) => (
           <p className="muted" key={paragraph.slice(0, 40)}>{paragraph}</p>
         ))}
-        <p className="caption" style={{ marginTop: 16 }}>— Founder, Revercue</p>
+        <p className="caption" style={{ marginTop: 16 }}>— Muhammad Abdullah, Founder, Revercue</p>
       </section>
 
       <section className="section">

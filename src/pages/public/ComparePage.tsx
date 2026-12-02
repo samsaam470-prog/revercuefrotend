@@ -41,7 +41,7 @@ export function ComparePage() {
         <p className="muted" style={{ lineHeight: 1.8 }}>
           Every comparison you read should help you make a decision that fits your business. I would rather you compare us carefully and choose what suits you than choose Revercue without understanding what it does. If you try Revercue and it does not fit your work, I want to hear why. That feedback is one of the most useful things we receive, and it guides what we build next.
         </p>
-        <p className="caption">— Founder, Revercue</p>
+        <p className="caption">— Muhammad Abdullah, Founder, Revercue</p>
       </section>
 
       <Link to="/compare/criteria" className="compare-criteria-banner">

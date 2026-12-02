@@ -53,7 +53,7 @@ export function AboutPage() {
             is a link. Your client can read it, answer questions on the page, choose a package, and
             ask a question without leaving the page, and you can see what happened.
           </p>
-          <p className="caption">— Founder, Revercue</p>
+          <p className="caption">— Muhammad Abdullah, Founder, Revercue</p>
         </div>
       </section>
 
@@ -144,7 +144,7 @@ export function AboutPage() {
           <p className="muted" style={{ lineHeight: 1.8 }}>
             Thank you for giving us the chance to earn your trust.
           </p>
-          <p className="caption">— Founder, Revercue</p>
+          <p className="caption">— Muhammad Abdullah, Founder, Revercue</p>
         </div>
       </section>
 

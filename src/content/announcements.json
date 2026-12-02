@@ -25,7 +25,7 @@
           "In beta you can use proposals, contracts, requirement forms, invoices and the client record together. You will also see what is not ready yet: integrations with other tools are still in planning, and the team features are still in beta. I would rather tell you where we are than promise a date.",
           "If something gets in your way, send it through the contact form. I read those messages myself, and they shape what we build next.",
           "Thank you for trying it while it was still rough.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -382,7 +382,7 @@
           "A label on its own does not tell you much, so here is why. A connection to someone else's system is only useful if it works every time, and when it fails it can lose information you were relying on. That is a higher bar than the parts of Revercue that run entirely inside the product. Rather than release something half-finished, we would rather finish the design first.",
           "Nothing changes for you today. You can export clients as a CSV and download each document as a PDF. There is no public API and no integrations directory. Messages in the communication log are added by hand, and Revercue does not read your inbox.",
           "When we return to this, the changelog will say so, along with what it covers and what it does not. Thank you to the small group who tested it while it was rough.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -437,7 +437,7 @@
           "Checkout was tested in our sandbox first, then live, then with some beta members, and then end to end again. Each stage changed something, and I would rather you hear that plainly than find it out in the middle of a project.",
           "Growth now starts with 14 days of Scale access included, so you can use the price suggestion, interest level and advanced tracking before you decide what you need. After those 14 days, Growth continues at $29 a month.",
           "What I want most from this launch is what I wanted from beta: tell us what gets in your way. The contact form is open, and I read the messages myself.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -825,7 +825,7 @@
           "This is the first time I have given a public date for Revercue, and I want to be careful with it. A date is a promise, and I would rather make one we can keep than a bold one we miss. I have chosen 25 November because it gives the team time to finish the work that is still open, and because it lets the people in beta help us check the important paths one more time before we open the doors.",
           "Until the launch, Revercue stays in beta. The people using it now are a small group, and their reports have already changed the product in ways I did not expect. That is the reason beta exists, and it is the reason I am grateful to everyone who has used it so far.",
           "If something changes before the date, I will say so here. I would rather you hear about a change from me than find it out on the day.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -948,7 +948,7 @@
           "Here is what the date means. On 13 December we plan to open the beta for these connections to a limited group. It will be a beta: some parts will work, some will not, and the people in it will tell us what is missing. Nothing here is available to everyone yet, and it is not part of any public plan.",
           "I want to be specific about why these three matter. An MCP connection lets an AI assistant you already use read and act on your Revercue information with your permission. Stripe is where many freelancers already take card payments. Gmail is where most client conversations start. Each one removes a manual step, and each one carries risk if it goes wrong, which is why it is taking longer than I would like.",
           "If something changes before 13 December, you will see it here first, with the new date and the reason.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -1087,7 +1087,7 @@
           "Making contribution public is one of the steps of shipping Teams to you.",
           "Shareable Builder and Offline Builder are a step in that direction. They let one person outside your account work on one document with you, under your control, so you can see how contribution works before a whole team depends on it. Teams will need that to work well for real client work, and we are shipping these two features to Scale first so we can learn from real use before we ask a team to rely on them.",
           "If something does not work the way you expected, tell us through the contact form. I read those messages myself, and the feedback from people using these features shapes how Teams is built.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {
@@ -1211,7 +1211,7 @@
           "Today a proposal, a contract or an invoice that you share with a client opens from a Revercue link. It works, and clients can open it without an account. Some freelancers have asked whether they could send the same pages from their own domain instead, so that a client sees their own name in the address bar.",
           "I do not know yet whether that matters enough to build. Custom domains are not available today. This is a question, not a commitment, and I would rather hear that the answer is no than build something nobody needs.",
           "If you have an opinion either way, tell me through the contact form. I read those messages myself.",
-          "— Founder, Revercue"
+          "— Muhammad Abdullah, Founder, Revercue"
         ]
       },
       {

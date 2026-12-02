@@ -97,7 +97,7 @@ export function BetaPage() {
         <p className="muted" style={{ lineHeight: 1.8 }}>
           Thank you for being part of this early stage. Your time and your candour are what will make Teams worth using.
         </p>
-        <p className="caption">— Founder, Revercue</p>
+        <p className="caption">— Muhammad Abdullah, Founder, Revercue</p>
       </section>
 
       <div className="two-up" style={{ alignItems: "start" }}>
