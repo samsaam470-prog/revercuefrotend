@@ -6,6 +6,7 @@ import {
   pipelineVisualCount,
   planVisualRequests,
   readChartSpec,
+  readRemoteVisualRequests,
   readVisualAsset,
   readVisualAssets,
 } from "./visual-document";
@@ -328,5 +329,88 @@ describe("placement", () => {
     expect(chart?.chart).toEqual({ kind: "bar", labels: ["Q1", "Q2"], values: [1, 2] });
     expect(chart?.meta?.fromPipeline).toBe("Revenue");
     expect(pipelineVisualCount(reopened)).toBe(1);
+  });
+});
+
+describe("organizer visual plan", () => {
+  it("accepts a plan anchored to real blocks and sections the template allows", () => {
+    const plan = readRemoteVisualRequests(
+      [
+        {
+          afterBlockId: "p-intro",
+          type: "image",
+          query: "shop",
+          data: { url: "https://images.test/shop.jpg" },
+          reason: "A real photograph of the client's storefront.",
+        },
+        { afterBlockId: "l-included", type: "icon", query: "storefront", reason: "Helps the list scan." },
+        {
+          afterBlockId: "t-process",
+          type: "diagram",
+          query: "Process",
+          data: { steps: ["Discovery", "Design", "Build"] },
+        },
+      ],
+      { blocks: sectionDoc(), kind: "proposal" },
+    );
+    expect(plan?.map((request) => request.type)).toEqual(["image", "icon", "diagram"]);
+    expect(plan?.[0].reason).toContain("storefront");
+    expect(plan?.[2].data).toEqual({ steps: ["Discovery", "Design", "Build"] });
+  });
+
+  it("drops a plan that points at a block that does not exist", () => {
+    const plan = readRemoteVisualRequests(
+      [{ afterBlockId: "missing", type: "icon", query: "support" }],
+      { blocks: sectionDoc(), kind: "proposal" },
+    );
+    expect(plan).toEqual([]);
+  });
+
+  it("requires real data for a chart and a real image for an image", () => {
+    const plan = readRemoteVisualRequests(
+      [
+        { afterBlockId: "p-process", type: "chart", query: "growth" },
+        { afterBlockId: "p-intro", type: "image", query: "shop" },
+      ],
+      { blocks: sectionDoc(), kind: "proposal" },
+    );
+    expect(plan).toEqual([]);
+  });
+
+  it("keeps one visual per section", () => {
+    const plan = readRemoteVisualRequests(
+      [
+        { afterBlockId: "l-included", type: "icon", query: "storefront" },
+        { afterBlockId: "l-included", type: "icon", query: "checkout" },
+      ],
+      { blocks: sectionDoc(), kind: "proposal" },
+    );
+    expect(plan).toHaveLength(1);
+  });
+
+  it("never accepts an image in a contract, but allows a diagram", () => {
+    const plan = readRemoteVisualRequests(
+      [
+        {
+          afterBlockId: "p-intro",
+          type: "image",
+          query: "office",
+          data: { url: "https://images.test/office.jpg" },
+        },
+        {
+          afterBlockId: "t-process",
+          type: "diagram",
+          query: "Delivery",
+          data: { steps: ["Discovery", "Design"] },
+        },
+      ],
+      { blocks: sectionDoc(), kind: "contract" },
+    );
+    expect(plan?.map((request) => request.type)).toEqual(["diagram"]);
+  });
+
+  it("returns null when the response carried no plan at all", () => {
+    expect(readRemoteVisualRequests(undefined, { blocks: sectionDoc(), kind: "proposal" })).toBeNull();
+    expect(readRemoteVisualRequests({ items: [] }, { blocks: sectionDoc(), kind: "proposal" })).toBeNull();
   });
 });

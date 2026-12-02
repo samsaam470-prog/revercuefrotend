@@ -401,12 +401,40 @@ export function localMissingAdvice(context?: HelperContext): string {
   return `To finish ${target}, add ${needs.slice(0, 3).join(", ")}. Anything already supplied in the brief is used first; nothing here is guessed.`;
 }
 
-/** The inline "ask the helper" rewrite. */
-export async function rewrite(
+/** Which engine actually produced a rewrite, for an honest caption. */
+export type RewriteProvider = "on-device" | "cloud" | "rules";
+
+export interface RewriteOutcome {
+  text: string;
+  provider: RewriteProvider;
+}
+
+export interface RewriteOptions {
+  signal?: AbortSignal;
+  /** Set false to skip the cloud model entirely (for example in tests). */
+  allowCloud?: boolean;
+  /** Real queue state while the cloud request waits or runs. */
+  onCloudState?: (state: import("./ai").AiJobStatus) => void;
+}
+
+/**
+ * The inline "ask the helper" rewrite, in order of preference:
+ *
+ *  1. the on-device model, when this browser can run it;
+ *  2. the cloud model through Revercue's sequential queue, when the browser
+ *     cannot run the on-device model, fails to initialise it, or returns
+ *     nothing;
+ *  3. the deterministic editing rules, when neither AI is reachable.
+ *
+ * Cloud failures (missing key, 429, timeout, offline) are swallowed here only
+ * after the rules have produced an answer, so the action never dead-ends.
+ */
+export async function rewriteDetailed(
   text: string,
   instruction: string,
   context?: HelperContext,
-): Promise<string> {
+  options: RewriteOptions = {},
+): Promise<RewriteOutcome> {
   const engine = isAvailable() ? await withTimeout(loadEngine(), 1500) : null;
   if (engine) {
     const where = describeContext(context);
@@ -429,9 +457,36 @@ export async function rewrite(
       12_000,
     ).catch(() => null);
     const written = response?.choices?.[0]?.message?.content?.trim();
-    if (written) return written;
+    if (written) return { text: written, provider: "on-device" };
   }
-  return localRewrite(text, instruction, context);
+
+  if (options.allowCloud !== false) {
+    try {
+      // Loaded on demand: a browser that never reaches this path does not pay
+      // for the API client, and the deterministic rules stay independent of it.
+      const { rewriteWithCloud } = await import("./ai");
+      const cloud = await rewriteWithCloud(text, instruction, context, {
+        signal: options.signal,
+        onState: options.onCloudState,
+      });
+      if (cloud.text) return { text: cloud.text, provider: "cloud" };
+    } catch (error) {
+      // A deliberate cancel is not a provider failure: let the caller stop.
+      if ((error as Error)?.name === "AbortError") throw error;
+    }
+  }
+
+  return { text: localRewrite(text, instruction, context), provider: "rules" };
+}
+
+/** The inline rewrite as text. Callers that need the provider use the detailed form. */
+export async function rewrite(
+  text: string,
+  instruction: string,
+  context?: HelperContext,
+  options: RewriteOptions = {},
+): Promise<string> {
+  return (await rewriteDetailed(text, instruction, context, options)).text;
 }
 
 /**

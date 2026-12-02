@@ -37,6 +37,8 @@ export interface ResolvedVisualAsset {
   svg?: string;
   chart?: ChartSpec;
   diagram?: DiagramSpec;
+  /** Why the organizer chose this placement. */
+  reason?: string;
 }
 
 export interface VisualRequestPayload {
@@ -45,6 +47,7 @@ export interface VisualRequestPayload {
   type: VisualAssetType;
   query: string;
   data?: unknown;
+  reason?: string;
 }
 
 export interface RejectedVisual {

@@ -92,7 +92,14 @@ export interface OrganizePayload {
     industry?: string;
     /** The template's own section guidance: the writer follows it. */
     section_guides?: SectionGuidePayload[];
-    sections_meta?: { key: string; title: string; kind?: string; required?: boolean }[];
+    sections_meta?: {
+      key: string;
+      title: string;
+      kind?: string;
+      required?: boolean;
+      /** The section's guidance archetype, so the organizer knows what it does. */
+      archetype?: string;
+    }[];
     generation?: {
       purpose: string;
       audience: string;
@@ -203,8 +210,13 @@ export const pipelineApi = {
         organized_sections?: Record<string, string>;
         tone?: string;
       };
+      /**
+       * The organizer's visual plan, already anchored to block ids. Charts and
+       * diagrams carry real data; images are existing research assets.
+       */
+      visual_requests?: unknown;
       provenance?: {
-        source: "deterministic_patterns";
+        source: "deterministic_patterns" | "glm_organized";
         client_specific_notes: number;
         background_notes: number;
         missing_information?: string[];
@@ -217,6 +229,16 @@ export const pipelineApi = {
         }[];
         quality?: { complete: number; needs_information: number; review: number; repeated: string[] };
         warnings: string[];
+        bot?: {
+          used_glm: boolean;
+          model: string | null;
+          fallback_reason: string | null;
+          placements: { sectionKey: string; afterBlockId: string; type: string; query: string; reason: string }[];
+          removed_claims: string[];
+          missing: string[];
+          queue_waited_ms: number | null;
+          notes: string[];
+        };
       };
     }>("/api/organize", body),
 

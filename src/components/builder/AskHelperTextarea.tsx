@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Bold, Italic, Sparkles, Trash2, Underline } from "lucide-react";
-import { describeContext, helperAvailable, rewrite, type HelperContext } from "../../lib/webllm";
+import {
+  describeContext,
+  rewriteDetailed,
+  type HelperContext,
+  type RewriteProvider,
+} from "../../lib/webllm";
 
 const QUICK_ACTIONS = [
   "make it formal",
@@ -32,9 +37,13 @@ export interface AskHelperTextareaProps {
 
 /**
  * A textarea with a selection toolbar. Selecting text offers the helper, the
- * usual formatting (bold, italic, underline, size, colour) and delete. The
- * helper is always offered: it rewrites from local rules when the browser
- * cannot run a model, so the action never dead-ends.
+ * usual formatting (bold, italic, underline, size, colour) and delete.
+ *
+ * The helper always works: it uses the on-device model when the browser can run
+ * it, the cloud model (through Revercue's sequential queue) when it cannot, and
+ * the deterministic editing rules when neither is available. The panel shows
+ * the real queue state, keeps the passage unchanged while waiting, and lets the
+ * user cancel a queued request or retry a failed one.
  */
 export function AskHelperTextarea({
   id,
@@ -49,11 +58,17 @@ export function AskHelperTextarea({
 }: AskHelperTextareaProps) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const skipSelect = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastAction = useRef("");
   const [range, setRange] = useState<{ start: number; end: number } | null>(null);
   const [open, setOpen] = useState(false);
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "queued" | "processing">("idle");
+  const [position, setPosition] = useState<number | null>(null);
   const [result, setResult] = useState("");
+  const [provider, setProvider] = useState<RewriteProvider | null>(null);
+  const [note, setNote] = useState("");
   const [failed, setFailed] = useState(false);
 
   const selection =
@@ -83,6 +98,13 @@ export function AskHelperTextarea({
       element.removeEventListener("select", read);
       element.removeEventListener("keyup", read);
       element.removeEventListener("mouseup", read);
+    };
+  }, []);
+
+  // A request that is still running when the field unmounts must not update it.
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -130,23 +152,66 @@ export function AskHelperTextarea({
   };
 
   const ask = async (action: string) => {
-    if (!target.trim()) return;
+    // A second click while a request is in flight must not queue a duplicate.
+    if (busy || !target.trim()) return;
+    lastAction.current = action;
     setBusy(true);
     setFailed(false);
     setResult("");
-    const rewritten = await rewrite(target, action, context);
-    setBusy(false);
-    if (!rewritten) {
-      setFailed(true);
-      return;
+    setProvider(null);
+    setNote("");
+    setPhase("queued");
+    setPosition(null);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const outcome = await rewriteDetailed(target, action, context, {
+        signal: controller.signal,
+        onCloudState: (state) => {
+          if (state.state === "waiting") {
+            setPhase("queued");
+            setPosition(state.position ?? null);
+          } else if (state.state === "processing") {
+            setPhase("processing");
+            setPosition(null);
+          }
+        },
+      });
+      setProvider(outcome.provider);
+      if (outcome.provider === "rules") {
+        setNote(
+          "The AI services could not be reached, so the built-in editing rules rewrote the passage. It uses only the facts already there.",
+        );
+      }
+      if (!outcome.text.trim()) {
+        setFailed(true);
+      } else {
+        setResult(outcome.text);
+      }
+    } catch (error) {
+      if ((error as Error)?.name === "AbortError") {
+        setNote("Cancelled. Your text is unchanged.");
+      } else {
+        setFailed(true);
+      }
+    } finally {
+      abortRef.current = null;
+      setBusy(false);
+      setPhase("idle");
+      setPosition(null);
     }
-    setResult(rewritten);
+  };
+
+  const cancel = () => {
+    abortRef.current?.abort();
   };
 
   const close = () => {
     setOpen(false);
     setResult("");
     setFailed(false);
+    setProvider(null);
+    setNote("");
     setInstruction("");
   };
 
@@ -280,20 +345,48 @@ export function AskHelperTextarea({
           {context && describeContext(context) && (
             <p className="caption">Working on: {describeContext(context)}</p>
           )}
-          {!helperAvailable() && (
-            <p className="caption">
-              This browser cannot run the on-device helper, so the editing rules are used instead. They still
-              rewrite the text and never add facts.
-            </p>
-          )}
 
           <p className="ask-helper-before">
             <span className="caption">Before{selection ? " (selection)" : " (whole field)"}</span>
             {target}
           </p>
 
-          {busy && <p className="caption">Working on the rewrite…</p>}
-          {failed && <p className="caption">No rewrite came back. Try again, or edit the text yourself.</p>}
+          {busy && phase === "queued" && (
+            <p className="caption" aria-live="polite">
+              Waiting for the AI queue
+              {position && position > 1
+                ? ` — ${position - 1} request${position - 1 === 1 ? "" : "s"} ahead of you`
+                : " — next in line"}
+              …
+            </p>
+          )}
+          {busy && phase === "processing" && (
+            <p className="caption" aria-live="polite">
+              The AI is writing the rewrite…
+            </p>
+          )}
+          {busy && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={cancel}>
+              Cancel
+            </button>
+          )}
+
+          {!busy && failed && (
+            <>
+              <p className="caption">
+                No rewrite came back. Your text is unchanged — try again, or edit it yourself.
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void ask(lastAction.current || instruction.trim())}
+              >
+                Try again
+              </button>
+            </>
+          )}
+
+          {!busy && note && <p className="caption">{note}</p>}
 
           {result && (
             <>
@@ -301,6 +394,15 @@ export function AskHelperTextarea({
                 <span className="caption">After</span>
                 {result}
               </p>
+              {provider && (
+                <p className="caption">
+                  {provider === "on-device"
+                    ? "Rewritten on this device."
+                    : provider === "cloud"
+                      ? "Rewritten with the cloud model."
+                      : "Rewritten with the built-in editing rules."}
+                </p>
+              )}
               <div className="ask-helper-choices">
                 <button type="button" className="btn btn-primary btn-sm" onClick={replace}>
                   Replace
@@ -314,7 +416,7 @@ export function AskHelperTextarea({
               </div>
             </>
           )}
-          {!result && !busy && (
+          {!result && !busy && !failed && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={close}>
               Close
             </button>

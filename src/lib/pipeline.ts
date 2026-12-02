@@ -7,13 +7,14 @@ import {
   type ResearchFacts,
 } from "./brief";
 import { isAvailable, organize as helperOrganize, visualize } from "./webllm";
-import { sectionGuidePayload } from "./templates/guidance";
+import { archetypeOf, sectionGuidePayload } from "./templates/guidance";
 import type { SectionGuide, TemplateGeneration, TemplateSection } from "./templates/types";
 import {
   filterVisualSuggestions,
   insertVisuals,
   pipelineVisualCount,
   planVisualRequests,
+  readRemoteVisualRequests,
   readVisualAssets,
 } from "./visual-document";
 import type { Block } from "../types";
@@ -138,7 +139,7 @@ export interface DraftPipelineInput {
 
 export interface DraftPipelineResult {
   blocks: Block[];
-  source: "helper" | "backend" | "pattern";
+  source: "helper" | "bot" | "backend" | "pattern";
   notes: number;
   visuals: number;
   brief: Brief;
@@ -356,6 +357,8 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
   let organizeWarnings: string[] = [];
   /** Sections the checks say are still missing information. */
   let sectionsNeedingInformation: string[] = [];
+  /** Revercue Bot's visual plan, when the backend organized this draft. */
+  let remoteVisualPlan: unknown;
 
   // Layer 2 on the server: patterns, learned structure, and research-grounded
   // section copy. This is the copy the document actually uses.
@@ -391,6 +394,9 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
               title: section.title,
               kind: section.kind,
               required: section.required,
+              // What this section actually does, so the organizer can place
+              // material by meaning rather than by a hardcoded section name.
+              archetype: archetypeOf(section.key),
             })),
             generation: template.generation,
           }
@@ -417,10 +423,13 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
     sectionsNeedingInformation = (response.provenance?.section_checks ?? [])
       .filter((check) => check.status === "needs_information")
       .map((check) => check.title);
+    remoteVisualPlan = response.visual_requests;
     const result = response.result ?? {};
     if (!enriched.faqs.length) enriched.faqs = faqsFromPatterns(result.suggested_faqs);
     if (!enriched.packages.length) enriched.packages = packagesFromPatterns(result.suggested_packages);
-    if (Object.keys(organized).length) source = "backend";
+    if (Object.keys(organized).length) {
+      source = response.provenance?.source === "glm_organized" ? "bot" : "backend";
+    }
   } catch {
     /* patterns are optional; the brief's own prose still applies */
   }
@@ -443,9 +452,11 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
   const written = applyOrganized(applyBrief(blocks, enriched), enriched);
   const baseWritingDetail = source === "helper"
     ? "Draft copy organised from your brief and available research."
-    : source === "backend"
-      ? "Draft copy organised with backend patterns and supplied facts."
-      : "Draft copy assembled locally with deterministic patterns.";
+    : source === "bot"
+      ? "Revercue Bot placed your research and brief details into the template's sections."
+      : source === "backend"
+        ? "Draft copy organised with backend patterns and supplied facts."
+        : "Draft copy assembled locally with deterministic patterns.";
   const missingDetail = sectionsNeedingInformation.length
     ? ` ${sectionsNeedingInformation.length} section${sectionsNeedingInformation.length === 1 ? " needs" : "s need"} information before sharing: ${sectionsNeedingInformation.slice(0, 3).join(", ")}${sectionsNeedingInformation.length > 3 ? "…" : ""}.`
     : "";
@@ -454,7 +465,7 @@ export async function runDraftPipeline(input: DraftPipelineInput): Promise<Draft
 
   await stage("visuals", "running", "Finding visuals that fit each section; charts need real data.");
   const visualResult = withVisuals
-    ? await placeVisuals(id, written, enriched, kind, template?.sectionGuides)
+    ? await placeVisuals(id, written, enriched, kind, template?.sectionGuides, remoteVisualPlan)
     : { blocks: written, inserted: 0, attempted: 0, skipped: 0 };
   const visuals = visualResult.blocks;
   const visualCount = pipelineVisualCount(visuals);
@@ -492,11 +503,16 @@ async function placeVisuals(
   brief: Brief,
   kind: "proposal" | "contract",
   guides?: SectionGuide[],
+  remotePlan?: unknown,
 ): Promise<{ blocks: Block[]; inserted: number; attempted: number; skipped: number }> {
-  const planned = planVisualRequests({ blocks, brief, kind, guides });
+  // The organizer's plan wins when the backend sent one, including when it
+  // decided that no visual is worth adding. The local planner is the fallback
+  // for older backends and for failures.
+  const remote = remotePlan === undefined ? null : readRemoteVisualRequests(remotePlan, { blocks, kind, guides });
+  const planned = remote ?? planVisualRequests({ blocks, brief, kind, guides });
   const requests: VisualRequestPayload[] = [...planned];
 
-  if (isAvailable() && planned.length < 6) {
+  if (remote === null && isAvailable() && planned.length < 6) {
     try {
       const suggestions = await visualize({ blocks }, brief.sections);
       requests.push(

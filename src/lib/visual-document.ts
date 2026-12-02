@@ -130,6 +130,7 @@ export function readVisualAsset(value: unknown): ResolvedVisualAsset | null {
     creator: typeof value.creator === "string" ? value.creator : null,
     source: typeof value.source === "string" ? value.source : null,
     attribution: typeof value.attribution === "string" ? value.attribution : null,
+    reason: text(value.reason, 160) || undefined,
   };
   if (type === "image" && !asset.url) return null;
   if (type === "icon") {
@@ -202,6 +203,9 @@ export function assetToBlock(asset: ResolvedVisualAsset, id: string): Block | nu
   if (asset.license) meta.license = asset.license;
   if (asset.source) meta.source = asset.source;
   if (asset.creator) meta.creator = asset.creator;
+  // The organizer's reason travels with the block, so the placement can be
+  // explained later without keeping a separate plan in memory.
+  if (asset.reason) meta.visualReason = asset.reason;
 
   if (asset.type === "image" && asset.url) {
     return {
@@ -549,6 +553,77 @@ export function filterVisualSuggestions(
     accepted.push({ afterBlockId, section_id: afterBlockId, type, query });
     usedSections.add(section.title);
   }
+  return accepted;
+}
+
+export interface RemotePlanInput {
+  blocks: Block[];
+  kind: "proposal" | "contract";
+  guides?: SectionGuide[];
+}
+
+/**
+ * Reads the visual plan Revercue Bot returned with the organized draft. The
+ * plan is already validated server-side, but every entry is checked again here
+ * against the actual document, the template's guidance and the contract rules,
+ * so a stale or malformed plan can never inject an unrelated visual. Returns
+ * `null` when the response carried no plan at all, which lets the caller fall
+ * back to its own deterministic plan.
+ */
+export function readRemoteVisualRequests(
+  value: unknown,
+  input: RemotePlanInput,
+): VisualRequestPayload[] | null {
+  if (!Array.isArray(value)) return null;
+  const sections = sectionsOf(input.blocks);
+  const indexOf = new Map(input.blocks.map((block, index) => [block.id, index]));
+  const sectionFor = (id: string): SectionInfo | null => {
+    const index = indexOf.get(id);
+    if (index === undefined) return null;
+    return sections.find((section) => index >= section.headingIndex && index < section.endIndex) ?? null;
+  };
+
+  const accepted: VisualRequestPayload[] = [];
+  const usedSections = new Set<string>();
+
+  for (const raw of value.slice(0, MAX_REQUESTS)) {
+    if (!isRecord(raw)) continue;
+    const type = String(raw.type ?? "").toLowerCase() as VisualAssetType;
+    if (!VISUAL_TYPES.includes(type)) continue;
+    const afterBlockId = text(raw.afterBlockId ?? raw.section_id, 120);
+    if (!afterBlockId || !indexOf.has(afterBlockId)) continue;
+    const section = sectionFor(afterBlockId);
+    if (!section || !section.key) continue;
+    if (usedSections.has(section.key)) continue;
+    if (NO_VISUAL_SECTIONS.has(section.key)) continue;
+
+    const guide =
+      input.guides?.find((entry) => entry.key === section.key) ??
+      guideForSection({ title: section.title, key: section.key });
+    if (!guide.visual.allowed.includes(type as TemplateVisualType)) continue;
+    // A contract explains operations with a diagram at most.
+    if (input.kind === "contract" && type !== "diagram") continue;
+
+    if (type === "chart" && !readChartSpec(raw.data)) continue;
+    if (type === "diagram") {
+      const diagram = readDiagramSpec(isRecord(raw.data) ? raw.data : null);
+      if (!diagram) continue;
+    }
+    if (type === "image" && !(isRecord(raw.data) && isHttpUrl(raw.data.url))) continue;
+    const query = text(raw.query, 120) || section.title;
+    if (query.trim().length < 3) continue;
+
+    accepted.push({
+      afterBlockId,
+      section_id: section.key,
+      type,
+      query,
+      ...(raw.data !== undefined ? { data: raw.data } : {}),
+      ...(text(raw.reason, 160) ? { reason: text(raw.reason, 160) } : {}),
+    });
+    usedSections.add(section.key);
+  }
+
   return accepted;
 }
 
