@@ -1969,7 +1969,7 @@ const BASE_GUIDES: Guide[] = [
     title: "Meet Revercue Bot",
     excerpt: "A complete guide to Revercue Bot: your AI assistant for client work, document organisation, and writing help. Learn what it does, how it adapts to your workspace, and how to use it effectively.",
     category: "Product",
-    readMinutes: 25,
+    readMinutes: 12,
     updated: "2026-12-05",
     visual: "DashboardVisual",
     sections: [
