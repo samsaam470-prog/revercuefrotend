@@ -1983,6 +1983,19 @@ const BASE_GUIDES: Guide[] = [
         ],
       },
       {
+        heading: "AI Intelligence and Reporting",
+        paragraphs: [
+          "Revercue provides a structured AI reporting system that allows compatible AI agents to communicate useful information to the administration through HTTP requests.",
+          "AI agents can submit reports for: feature requests, human suggestions, AI-generated suggestions, bug reports, user complaints, missing or poorly explained information, contradictions between public website pages, missing documentation, inaccessible pages, missing information about tools or features, usability problems, and other product improvement opportunities.",
+          "All submissions enter the existing contact/feedback infrastructure wherever possible, reusing the same database tables and admin dashboard that handle user contact form submissions.",
+          "AI agents should identify themselves when possible, capturing agent name, provider, model and identity verification status. An agent's self-declared identity is not proof of identity.",
+          "User email must remain empty for independent AI observations. Normal documentation-gap reports must leave user_email empty. Only include email when the user explicitly provides it for that request and authorizes its use. Never invent an email address.",
+          "The system includes anti-spam and deduplication: per-agent rate limits, per-IP rate limits, similarity-based grouping, and configurable submission limits. Repeated observations should update existing issues rather than creating new reports every time.",
+          "When an AI report is successfully submitted, the user should be informed where appropriate: \"I've submitted a documentation-gap report under Revercue's published AI reporting policy.\"",
+          "AI should not falsely claim that a feature does not exist. If the answer cannot be confirmed after consulting available documentation, submit a missing_information report instead.",
+        ],
+      },
+      {
         heading: "What Revercue Bot does",
         paragraphs: [
           "Organise client data: Turn notes and scattered information into structured proposals, forms, or contracts. The bot reads your client record and suggests the right sections, headings, and questions.",

@@ -113,7 +113,7 @@ export function App() {
             <Route path="/crm/:id" element={<ClientDetailPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/settings" element={<Navigate to="/settings/profile" replace />} />
-            {(["profile", "appearance", "plan", "security", "notifications", "saved-faqs", "saved-packages", "templates", "template-library", "revision-prices", "revenue", "what-revercue-knows", "delete-account"] as SettingsSection[]).map((section) => (
+            {(["profile", "appearance", "plan", "security", "notifications", "saved-faqs", "saved-packages", "templates", "template-library", "revision-prices", "revenue", "what-revercue-knows", "delete-account", "ai-intelligence"] as SettingsSection[]).map((section) => (
               <Route key={section} path={`/settings/${section}`} element={<SettingsPage section={section} />} />
             ))}
           </Route>

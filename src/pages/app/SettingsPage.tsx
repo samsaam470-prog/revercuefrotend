@@ -16,6 +16,7 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { SkeletonLines } from "../../components/ui/Skeleton";
 import { PlanBadge } from "../../components/shared/PlanBadge";
 import { WaitlistModal } from "../../components/shared/WaitlistModal";
+import { AIIntelligenceSection } from "./AIIntelligenceSection";
 import { TemplateLibrary } from "../../components/settings/TemplateLibrary";
 import { SubscriptionLifecyclePanel } from "../../components/billing/SubscriptionLifecyclePanel";
 import { useAuth } from "../../hooks/useAuth";
@@ -43,7 +44,8 @@ export type SettingsSection =
   | "revision-prices"
   | "revenue"
   | "what-revercue-knows"
-  | "delete-account";
+  | "delete-account"
+  | "ai-intelligence";
 
 const TITLES: Record<SettingsSection, { title: string; subtitle: string }> = {
   profile: { title: "Profile", subtitle: "Your details and the brand that appears on client pages." },
@@ -62,6 +64,7 @@ const TITLES: Record<SettingsSection, { title: string; subtitle: string }> = {
   revenue: { title: "Revenue & Expenses", subtitle: "Earned revenue, pending invoices and recorded expenses." },
   "what-revercue-knows": { title: "What Revercue Knows", subtitle: "The read-only transparency page." },
   "delete-account": { title: "Delete Account", subtitle: "The danger card, with a five-day grace period." },
+  "ai-intelligence": { title: "AI Intelligence", subtitle: "AI observations, feature requests, bug reports and documentation gaps." },
 };
 
 export function SettingsPage({ section }: { section: SettingsSection }) {
@@ -87,6 +90,9 @@ export function SettingsPage({ section }: { section: SettingsSection }) {
       {section === "revenue" && <RevenueSection />}
       {section === "what-revercue-knows" && <WhatRevercueKnowsSection />}
       {section === "delete-account" && <DeleteAccountSection />}
+
+      {section === "ai-intelligence" && <AIIntelligenceSection />}
+
     </>
   );
 }
