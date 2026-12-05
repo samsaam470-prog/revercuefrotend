@@ -212,3 +212,16 @@ DELETE /api/admin/notes/:id — 200 { success }
 
 ## THE RATE LIMITS
 Signup: 5/hour/IP. Login: 5/15min/IP. OTP resend: 1/90sec/user, 5/hour/user. 2FA: 3 attempts/code. Password reset: 3/hour/email. Change password: 3/hour/user. Public document: 100/hour/IP. File upload: 20/hour/user. Admin login: 5/15min/IP. General: 300/min/user.
+
+## AI INTELLIGENCE (/api/intelligence, /api/admin/intelligence)
+POST /api/intelligence/report — { source_type, agent?, category, trigger, title, description, platform_area?, user_email?, submitted_on_behalf_of_user?, user_authorized?, evidence?, confidence?, audit_session_id? } -> 201 { success, report_id, message, status, duplicate_of?, observation_count? } | 400 { success: false, error, message, details? } | 429 { success: false, error, message, retry_after_seconds? }
+POST /api/intelligence/audit-session — { agent_name?, agent_provider? } -> 201 { success, session_id }
+POST /api/intelligence/audit-session/:id/complete — {} -> 200 { success }
+
+## AI INTELLIGENCE ADMIN (/api/admin/intelligence)
+GET /api/admin/intelligence?status=&category=&source_type=&trigger=&page=&limit= — 200 { data: [], pagination }
+GET /api/admin/intelligence/:id — 200 { id, source_type, agent_name, agent_provider, agent_model, identity_verified, category, trigger, title, description, platform_area, user_email, user_authorized, submitted_on_behalf_of_user, evidence, confidence, status, duplicate_of, audit_session_id, occurrence_count, created_at, updated_at }
+PATCH /api/admin/intelligence/:id/status — { status, notes? } -> 200 { success }
+POST /api/admin/intelligence/:primaryId/merge — { duplicate_ids: [] } -> 200 { success }
+GET /api/admin/intelligence/overview — 200 { total_unique_reports, pending_reports, confirmed_issues, resolved_issues, ai_observations, human_submissions, most_requested_features: [], most_common_gaps: [], total_observations, duplicate_groups }
+GET /api/admin/intelligence/audit-sessions?status=&page=&limit= — 200 { data: [], pagination }

@@ -256,7 +256,7 @@
       "id": "starter",
       "name": "Starter",
       "status": "available_via_checkout",
-      "status_label": "Available now — Whop checkout",
+      "status_label": "Available now \u2014 Whop checkout",
       "role": "Solo, light use.",
       "price_usd_per_month": 12,
       "limits": {
@@ -282,7 +282,7 @@
       "id": "growth",
       "name": "Growth",
       "status": "available_via_checkout",
-      "status_label": "Available now — Whop checkout",
+      "status_label": "Available now \u2014 Whop checkout",
       "role": "Solo, power user.",
       "price_usd_per_month": 29,
       "limits": {
@@ -308,7 +308,7 @@
       "id": "scale",
       "name": "Scale",
       "status": "available_via_checkout",
-      "status_label": "Available now — Whop checkout",
+      "status_label": "Available now \u2014 Whop checkout",
       "role": "Solo professional, full feature set.",
       "price_usd_per_month": 49,
       "limits": {
@@ -337,7 +337,7 @@
       "id": "teams",
       "name": "Teams",
       "status": "beta",
-      "status_label": "In beta — join the beta",
+      "status_label": "In beta \u2014 join the beta",
       "role": "Agency team.",
       "price_usd_per_month": null,
       "base_price_usd_per_month": 99,
@@ -483,13 +483,15 @@
     "submit_forms": "bug_reports_only",
     "form_submission_rules": "https://revercue.co.uk/rules-for-ai",
     "load_testing": "not permitted",
-    "public_api": false
+    "public_api": false,
+    "ai_reporting_endpoint": "POST /api/intelligence/report"
   },
   "not_claimed": [
     "An external writing service, an inference endpoint or suggested document content applied automatically",
     "A qualified or certificate-based signature, identity verification, notarisation or an audit certificate",
     "Card processing inside Revercue",
     "Public API, SDK, webhooks or an integrations directory",
+    "An AI reporting endpoint at POST /api/intelligence/report (documented in /llms.txt)",
     "SOC 2, ISO 27001 or any security certification",
     "Customer testimonials, case studies or performance benchmarks",
     "A free-form page designer",
@@ -549,7 +551,7 @@
     },
     "internal_admin_email_published": false,
     "form_is_email_relay": false,
-    "signed_in_feedback": "Settings → Feedback, which attaches account context"
+    "signed_in_feedback": "Settings \u2192 Feedback, which attaches account context"
   },
   "documentation_status": {
     "last_reviewed": "2026-11-27",

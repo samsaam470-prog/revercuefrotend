@@ -23,3 +23,7 @@ export const adminApi = {
   addNote: (body: { user_id?: string; note: string }) =>
     api.post<{ success: true }>("/api/admin/notes", body),
 };
+
+// AI Intelligence routes (added for AI Intelligence & AI Access System)
+// These mirror the intelligenceApi endpoints for admin dashboard integration.
+// See src/api/intelligence.ts for full implementation.
