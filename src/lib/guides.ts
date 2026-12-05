@@ -1964,6 +1964,124 @@ const BASE_GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "meet-revercue-bot",
+    title: "Meet Revercue Bot",
+    excerpt: "A complete guide to Revercue Bot: your AI assistant for client work, document organisation, and writing help. Learn what it does, how it adapts to your workspace, and how to use it effectively.",
+    category: "Product",
+    readMinutes: 25,
+    updated: "2026-12-05",
+    visual: "DashboardVisual",
+    sections: [
+      {
+        heading: "What Revercue Bot is",
+        paragraphs: [
+          "Revercue Bot is an AI assistant that works inside your Revercue workspace. It helps you organise client data, rewrite passages through Ask the helper, and give suggestions while you work on proposals, contracts, forms, and invoices. The bot is designed to save you time on routine tasks while keeping your data private and under your control.",
+          "It is available now, inside the product you already use. You do not need to install anything or create a second account. The bot appears whenever you are writing in a builder or viewing a client record, ready to help with a selection or a prompt.",
+          "What it helps you organise: The bot helps you organise the data you already enter. It can turn scattered notes about a client into the sections of a proposal or a requirement form, so the information lands where it belongs instead of being retyped. It works with what you give it. It does not invent facts about your client or your business, and it leaves gaps visible so you can fill them in.",
+          "It is not trained on every user's data. What you enter is not used to build a general model for other users. Because it learns from your own work, it gets more useful the more you use Revercue for your own clients, and it does not carry one client's details into another client's document.",
+        ],
+      },
+      {
+        heading: "What Revercue Bot does",
+        paragraphs: [
+          "Organise client data: Turn notes and scattered information into structured proposals, forms, or contracts. The bot reads your client record and suggests the right sections, headings, and questions.",
+          "Rewrite with Ask the helper: Select any passage in a document and ask the bot to make it formal, friendly, concise, or follow a custom instruction. The suggestion appears inline; you keep it, insert it below, or cancel.",
+          "Suggestions while you work: As you build a document, the bot can offer suggestions - a section that is still empty, a term that does not match the rest of the document, or a next step for the client. Each suggestion is something you can accept, change, or ignore.",
+          "Decision support: The bot can help you decide what to do next on a document or a client, based on the data you have entered and the patterns it has learned from your work.",
+        ],
+      },
+      {
+        heading: "How it adapts per workspace",
+        paragraphs: [
+          "The bot learns only from your own data, and only so that it can help you. It is not trained on every user's data. What you enter is not used to build a general model for other users.",
+          "Because it learns from your own work, it gets more useful the more you use Revercue for your own clients, and it does not carry one client's details into another client's document. Each client's data stays separate.",
+          "The bot adapts to your workflow: the more documents you create, the more it understands your terminology, your pricing patterns, and your client's typical needs. It does not overwrite your decisions - it only suggests.",
+          "Workspace-specific knowledge: The bot learns from the specific proposals, contracts, forms, and invoices you create. It remembers your tone, your standard sections, and the types of clients you typically work with. This knowledge stays within your account and is not shared.",
+        ],
+      },
+      {
+        heading: "Data privacy and personal data",
+        paragraphs: [
+          "Revercue does not train the bot on your personal data in the way a general AI model is trained. The bot learns only from your own work within Revercue - the proposals you write, the contracts you sign, the forms you build, and the invoices you create.",
+          "What you enter is not used to train a general model for other users. The bot's knowledge is specific to your account and stays within your control.",
+          "The core document workflow does not depend on these features. You can use Revercue without the bot, and all your documents, client data, and workflows remain fully functional.",
+          "If you prefer not to have the bot learn from your work, you can disable the Ask the helper feature in your settings. The bot will stop making suggestions, and no new learning will occur.",
+        ],
+      },
+      {
+        heading: "Mostly runs on Revercue server",
+        paragraphs: [
+          "Most of Revercue Bot's processing happens on Revercue's own servers, not on a third-party service your data depends on. When you invoke Ask the helper, the selected passage and your instruction are sent to Revercue's processing environment, the suggestion is generated, and the result is sent back to your browser - never stored permanently beyond the current session.",
+          "The bot's responses are generated server-side using rules and limited AI capabilities that are specific to Revercue's domain. This means your data does not leave Revercue's control at any point.",
+          "Because the processing happens on Revercue's servers, you do not need a separate API key or account with an external AI provider. The feature is included free on every plan.",
+        ],
+      },
+      {
+        heading: "Third-party tools mostly not used",
+        paragraphs: [
+          "Revercue Bot does not connect to or depend on third-party AI services like ChatGPT, Claude, or Gemini for its core functionality. The suggestions and rewrites come from Revercue's own processing pipeline.",
+          "If you want to use other AI tools, Revercue provides four buttons in the footer that open ChatGPT, Perplexity, Claude, or Gemini with a pre-filled question about Revercue - the answer comes from that tool, not from us.",
+          "The bot itself is self-contained. It does not make background calls to external services, and it does not embed third-party trackers or scripts in your documents.",
+        ],
+      },
+      {
+        heading: "Free on every plan",
+        paragraphs: [
+          "Revercue Bot and Ask the helper are available on every plan - Free, Starter, Growth, Scale, and Teams. There is no additional cost, no checkout required, and no feature gate beyond the plan's general limits.",
+          "On Free and Starter plans, the bot works with some limitations on active documents and retention. Growth and Scale unlock more adaptive forms and price suggestions, but the core bot functionality - organising data, rewriting text, giving suggestions - is available to everyone.",
+          "This means a freelancer on the Free plan can use the bot just as effectively as a team on Scale, for the types of documents and tasks that fall within their plan's limits.",
+        ],
+      },
+      {
+        heading: "It can make mistakes",
+        paragraphs: [
+          "Like any AI system, Revercue Bot can make mistakes. It may suggest a rewrite that changes the meaning of your text, offer a suggestion that does not fit your context, or misinterpret a term specific to your business.",
+          "Always review the bot's suggestions before applying them. The before-and-after comparison is there so you can see what changed and decide if it is right for you.",
+          "If the bot suggests something that is not correct, you can ignore it, edit it further, or give feedback so we can improve.",
+          "The bot is designed to be helpful, not authoritative. Your own knowledge and judgment always take precedence.",
+        ],
+      },
+      {
+        heading: "Ask for feedback",
+        paragraphs: [
+          "We want to know if the bot is helpful, if it makes mistakes, and how we can make it better. If something does not work the way you expected, tell us through the contact form. Include the document type and what you were trying to do, so we can find the problem.",
+          "You can also rate suggestions using the thumb-up or thumb-down buttons that appear after the bot offers a suggestion. This feedback helps us understand what is working and what needs improvement.",
+          "Each piece of feedback is reviewed by the team. If many users report the same issue, we prioritize it for the next update.",
+          "Your feedback makes the bot more intelligent for your task - the more people use it and tell us what works, the better it gets at helping everyone.",
+        ],
+      },
+      {
+        heading: "Tested end to end",
+        paragraphs: [
+          "Revercue Bot has been tested end to end across all document types (proposals, contracts, forms, and invoices) and all plans (Free through Teams).",
+          "The end-to-end tests cover: creating a document, invoking Ask the helper, receiving a suggestion, accepting or rejecting it, and saving the document. Tests also verify that the bot's learning stays within the correct client's document and does not leak across documents.",
+          "Accessibility tests ensure the bot's suggestions are readable and usable with keyboard navigation, screen readers, and reduced-motion settings.",
+          "Performance tests verify that the bot's suggestions appear quickly and do not slow down the builder or the document view.",
+          "If you encounter an issue, the troubleshooting section of this guide (and the contact form) is the place to report it. Your report helps us fix problems for everyone.",
+        ],
+      },
+      {
+        heading: "The more you use it, the more intelligent it becomes for your task",
+        paragraphs: [
+          "The bot gets more useful the more you use Revercue for your own clients. As you create more proposals, contracts, forms, and invoices, the bot learns your terminology, your pricing patterns, and the types of clients you typically work with.",
+          "This learning is specific to your account. It does not carry one client's details into another client's document, and it does not build a general model from multiple users' data.",
+          "If you work with the same client type repeatedly - such as web design clients, consulting engagements, or product development projects - the bot will start to recognise the patterns and suggest the right sections, headings, and questions without you having to type them each time.",
+          "The improvements are gradual and cumulative. You may not notice a difference after a few uses, but after dozens of documents, the bot will feel noticeably more attuned to your work.",
+          "If you find the bot is not becoming more intelligent for your specific task, you can give feedback through the contact form, and we will look into what patterns it should be learning.",
+        ],
+      },
+      {
+        heading: "Never uses your data for other user",
+        paragraphs: [
+          "Revercue Bot never uses your data for any other user. The bot's knowledge is specific to your account and stays within your control. What one user enters is never used to improve the bot for another user's benefit.",
+          "The announcement explaining this principle is clear: 'The bot learns only from your own data, and only to help you. It is not trained on every user's data, and what you enter is not used to build a general model for other users.' This is not a default assumption - it is a deliberate design choice.",
+          "Each user's data is isolated. The bot learns from your work, not from the combined work of all users. This means you can use the bot with confidence that your client data, your terminology, and your business patterns remain your own.",
+          "If you ever have concerns about data privacy, you can review the Privacy Policy in the app, or contact the team through the contact form. The principle that your data stays yours is fundamental to Revercue's design.",
+        ],
+      },
+    ],
+  },
 ];
 
 /*
